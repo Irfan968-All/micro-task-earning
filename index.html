@@ -67,6 +67,30 @@ Register No
 </div>
 
 </div>
+    <script type="module">
+  // Import the functions you need from the SDKs you need
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+  import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-analytics.js";
+  // TODO: Add SDKs for Firebase products that you want to use
+  // https://firebase.google.com/docs/web/setup#available-libraries
+
+  // Your web app's Firebase configuration
+  // For Firebase JS SDK v7.20.0 and later, measurementId is optional
+  const firebaseConfig = {
+    apiKey: "AIzaSyDEyfNz5AgBy3TtK_qLa8DUFf9aa1HoLhY",
+    authDomain: "micro-task-earning-9d65d.firebaseapp.com",
+    projectId: "micro-task-earning-9d65d",
+    storageBucket: "micro-task-earning-9d65d.firebasestorage.app",
+    messagingSenderId: "674722185925",
+    appId: "1:674722185925:web:c1bff8e8007a1f09cca6ac",
+    measurementId: "G-8Q47T5WK6C"
+  };
+
+  // Initialize Firebase
+  const app = initializeApp(firebaseConfig);
+  const analytics = getAnalytics(app);
+</script>
+    
 
 </body>
 </html>
