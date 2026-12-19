@@ -56,12 +56,20 @@ Register Now
 </button>
    <button id="loginBtn">Login</button> 
 </div>
+  <button id="logoutBtn">Logout</button>  
 
 <div class="card">
 <h2>Daily Tasks</h2>
 <p>Complete available tasks and earn rewards.</p>
 </div>
-
+<div class="card">
+<h2>My Referrals</h2>
+<p>Invite friends and earn rewards.</p>
+<p id="referralCount">Total Referrals: 0</p>
+<p>Your Referral Link:</p>
+<input id="referralLink" type="text" readonly>
+<button id="copyReferralBtn">Copy Link</button>
+</div>
 <div class="card">
 <h2>My Wallet</h2>
 <p>Your earnings will appear here.</p>
@@ -73,7 +81,7 @@ Register Now
   import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
   import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-analytics.js";
   
-    import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js"; 
+    import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js"; 
         import { getFirestore, doc, setDoc } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
   // TODO: Add SDKs for Firebase products that you want to use
   // https://firebase.google.com/docs/web/setup#available-libraries
@@ -126,9 +134,37 @@ alert("Registration Successful");
         alert("Login Successful");
     } catch (error) {
         alert(error.message);
+    
+};
+ 
+ document.getElementById("logoutBtn").onclick = async function() {
+    try {
+        await signOut(auth);
+        alert("Logout Successful");
+    } catch (error) {
+        alert(error.message);
     }
 };
-  const analytics = getAnalytics(app);
+
+   document.getElementById("copyReferralBtn").onclick = async function() {
+    const user = auth.currentUser;
+
+    if (!user) {
+        alert("Please login first");
+        return;
+    }
+
+    const link = window.location.origin + window.location.pathname + "?ref=" + user.uid;
+
+    document.getElementById("referralLink").value = link;
+
+    try {
+        await navigator.clipboard.writeText(link);
+        alert("Referral Link Copied Successfully!");
+    } catch (error) {
+        alert("Please copy your referral link manually");
+    }
+};    const analytics = getAnalytics(app);
 </script>
     
 
