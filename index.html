@@ -61,7 +61,17 @@ Register Now
 
 <div class="card">
 <h2>Daily Tasks</h2>
-<p>Complete available tasks and earn rewards.</p>
+<div id="taskList">
+    <p>Loading Daily Tasks...</p>
+</div>
+
+<div id="taskSubmission">
+    <h3>Submit Completed Task</h3>
+    <input type="text" id="taskId" placeholder="Task ID">
+    <input type="text" id="proofLink" placeholder="Proof Screenshot Link">
+    <button id="submitTaskBtn">Submit Task</button>
+    <p id="taskMessage"></p>
+</div>
 </div>
 <div class="card">
 <h2>My Referrals</h2>
@@ -83,7 +93,18 @@ Register Now
   import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-analytics.js";
   
     import { getAuth,sendPasswordResetEmail, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js"; 
-        import { getFirestore, doc, setDoc } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+        import {
+  getFirestore,
+  doc,
+  setDoc,
+  collection,
+  getDocs,
+            getDoc,
+  addDoc,
+  serverTimestamp,
+            updateDoc,
+increment
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
   // TODO: Add SDKs for Firebase products that you want to use
   // https://firebase.google.com/docs/web/setup#available-libraries
 
@@ -103,6 +124,38 @@ Register Now
   const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
   const db = getFirestore(app);
+        async function loadDailyTasks() {
+    const taskList = document.getElementById("taskList");
+
+    try {
+        const snapshot = await getDocs(collection(db, "Tasks"));
+
+        taskList.innerHTML = "";
+
+        if (snapshot.empty) {
+            taskList.innerHTML = "<p>No tasks available.</p>";
+            return;
+        }
+
+        snapshot.forEach((task) => {
+            const data = task.data();
+
+            taskList.innerHTML += `
+                <div class="card">
+                    <h3>${data.title || "Daily Task"}</h3>
+                    <p>${data.description || ""}</p>
+                    <p>Reward: ${data.reward || 0}</p>
+                </div>
+            `;
+        });
+
+    } catch (error) {
+        taskList.innerHTML = "<p>Unable to load tasks.</p>";
+        console.log(error);
+    }
+}
+
+loadDailyTasks();
  document.getElementById("registerBtn").onclick = async function() {
     const email = prompt("Enter your Gmail:");
     const password = prompt("Create your password:");
@@ -118,9 +171,10 @@ const auth = getAuth(app);
 await setDoc(doc(db, "Users", userCredential.user.uid), {
     email: email,
     balance: 0,
-    phone: ""
+    phone: "",
+referralCount: 0,
+referredBy: new URLSearchParams(window.location.search).get("ref") || ""
 });
-
 alert("Registration Successful"); 
     } catch (error) {
         alert(error.message);
@@ -180,6 +234,40 @@ document.getElementById("copyReferralBtn").onclick = async function() {
         alert("Referral Link Copied Successfully!");
     } catch (error) {
         alert("Please copy your referral link manually");
+    }
+};  
+      document.getElementById("submitTaskBtn").onclick = async function() {
+    const user = auth.currentUser;
+    const taskId = document.getElementById("taskId").value.trim();
+    const proofLink = document.getElementById("proofLink").value.trim();
+
+    if (!user) {
+        alert("Please login first");
+        return;
+    }
+
+    if (!taskId || !proofLink) {
+        alert("Please enter Task ID and Proof Link");
+        return;
+    }
+
+    try {
+        await addDoc(collection(db, "TaskSubmissions"), {
+            userId: user.uid,
+            taskId: taskId,
+            proofLink: proofLink,
+            status: "Pending",
+            submittedAt: serverTimestamp()
+        });
+
+        document.getElementById("taskMessage").innerText =
+            "Task submitted successfully! Waiting for approval.";
+
+        document.getElementById("taskId").value = "";
+        document.getElementById("proofLink").value = "";
+
+    } catch (error) {
+        alert(error.message);
     }
 };  
        const analytics = getAnalytics(app);
