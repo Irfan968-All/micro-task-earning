@@ -146,7 +146,7 @@ alert("Registration Successful");
     }
 };
 
-   document.getElementById("copyReferralBtn").onclick = async function() {
+document.getElementById("copyReferralBtn").onclick = async function() {
     const user = auth.currentUser;
 
     if (!user) {
@@ -164,7 +164,8 @@ alert("Registration Successful");
     } catch (error) {
         alert("Please copy your referral link manually");
     }
-};    const analytics = getAnalytics(app);
+};  
+       const analytics = getAnalytics(app);
 </script>
     
 
