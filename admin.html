@@ -1,0 +1,114 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Panel</title>
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f1f5f9;
+  color: #1e293b;
+}
+header {
+  background: #172554;
+  color: white;
+  padding: 20px;
+  font-size: 23px;
+  font-weight: bold;
+}
+.container { padding: 18px; }
+h2 { color: #172554; }
+.cards {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+.card {
+  background: white;
+  padding: 20px 12px;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px #0001;
+  text-align: center;
+}
+.card h3 { font-size: 15px; }
+.number {
+  font-size: 25px;
+  color: #2563eb;
+  font-weight: bold;
+}
+.menu {
+  margin-top: 22px;
+  display: grid;
+  gap: 12px;
+}
+.menu button {
+  padding: 16px;
+  border: none;
+  border-radius: 9px;
+  background: white;
+  font-size: 16px;
+  text-align: left;
+  color: #172554;
+}
+.note {
+  margin-top: 25px;
+  color: #64748b;
+  font-size: 13px;
+}
+</style>
+</head>
+<body>
+
+<header>Admin Dashboard</header>
+
+<div class="container">
+
+<h2>Welcome Admin!</h2>
+
+<div class="cards">
+
+<div class="card">
+<h3>Total Users</h3>
+<div class="number">0</div>
+</div>
+
+<div class="card">
+<h3>Pending Withdrawals</h3>
+<div class="number">0</div>
+</div>
+
+<div class="card">
+<h3>Daily Tasks</h3>
+<div class="number">0</div>
+</div>
+
+<div class="card">
+<h3>Total Referrals</h3>
+<div class="number">0</div>
+</div>
+
+</div>
+
+<h2>Manage Website</h2>
+
+<div class="menu">
+<button>👥 Manage Users</button>
+<button>📋 Manage Daily Tasks</button>
+<button>💰 Manage Withdrawals</button>
+<button>🤝 Manage Referrals</button>
+<button>⚙️ Website Settings</button>
+<button>🚫 Block / Unblock Users</button>
+<button>📜 Payment History</button>
+<button>🔔 Notifications</button>
+<button>🚪 Admin Logout</button> 
+</div>
+<div class="note">
+Micro Task Earning - Admin Panel
+</div>
+
+</div>
+</body>
+</html>
