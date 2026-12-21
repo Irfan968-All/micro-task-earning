@@ -95,7 +95,7 @@ h2 { color: #172554; }
 <h2>Manage Website</h2>
 
 <div class="menu">
-<button>👥 Manage Users</button>
+<button id="manageUsersBtn">👥 Manage Users</button>
 <button>📋 Manage Daily Tasks</button>
 <button>💰 Manage Withdrawals</button>
 <button>🤝 Manage Referrals</button>
@@ -146,7 +146,21 @@ onAuthStateChanged(auth, async (user) => {
 
   const users = await getDocs(collection(db, "Users"));
   document.getElementById("totalUsers").textContent = users.size;
-});  
+}); 
+  document.getElementById("manageUsersBtn").onclick = async function() {
+  try {
+    const users = await getDocs(collection(db, "Users"));
+    let list = "Registered Users:\n";
+
+    users.forEach(user => {
+      list += (user.data().email || user.id) + "\n";
+    });
+
+    alert(list);
+  } catch (error) {
+    alert(error.message);
+  }
+};
 </script>
   
 </body>
