@@ -121,6 +121,9 @@ import {
 getFirestore,
 collection,
 getDocs
+  doc,
+updateDoc,
+setDoc
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -195,12 +198,28 @@ onAuthStateChanged(auth, async (user) => {
 };
 
 document.getElementById("blockUsersBtn").onclick = async function() {
-  const users = await getDocs(collection(db, "Users"));
-  let list = "Registered Users:\n";
-  users.forEach(user => {
-    list += user.id + "\n";
-  });
-  alert(list);
+  const userId = prompt("Enter User ID:");
+  if (!userId) return;
+
+  try {
+    const users = await getDocs(collection(db, "Users"));
+    const user = users.docs.find(u => u.id === userId);
+
+    if (!user) {
+      alert("User not found");
+      return;
+    }
+
+    const blocked = !user.data().blocked;
+
+    await updateDoc(doc(db, "Users", userId), {
+      blocked: blocked
+    });
+
+    alert(blocked ? "User Blocked" : "User Unblocked");
+  } catch (error) {
+    alert(error.message);
+  }
 };
 
 document.getElementById("paymentHistoryBtn").onclick = async function() {
