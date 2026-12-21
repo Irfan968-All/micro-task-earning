@@ -95,15 +95,14 @@ h2 { color: #172554; }
 <h2>Manage Website</h2>
 
 <div class="menu">
-<button id="manageUsersBtn">👥 Manage Users</button>
-<button>📋 Manage Daily Tasks</button>
-<button>💰 Manage Withdrawals</button>
-<button>🤝 Manage Referrals</button>
-<button>⚙️ Website Settings</button>
-<button>🚫 Block / Unblock Users</button>
-<button>📜 Payment History</button>
-<button>🔔 Notifications</button>
-<button>🚪 Admin Logout</button> 
+<button id="manageTasksBtn">📋 Manage Daily Tasks</button>
+<button id="manageWithdrawalsBtn">💰 Manage Withdrawals</button>
+<button id="manageReferralsBtn">🤝 Manage Referrals</button>
+<button id="websiteSettingsBtn">⚙️ Website Settings</button>
+<button id="blockUsersBtn">🚫 Block / Unblock Users</button>
+<button id="paymentHistoryBtn">📜 Payment History</button>
+<button id="notificationsBtn">🔔 Notifications</button>
+<button id="adminLogoutBtn">🚪 Admin Logout</button>
 </div>
 <div class="note">
 Micro Task Earning - Admin Panel
@@ -160,6 +159,70 @@ onAuthStateChanged(auth, async (user) => {
   } catch (error) {
     alert(error.message);
   }
+};
+  document.getElementById("manageTasksBtn").onclick = async function() {
+    const tasks = await getDocs(collection(db, "Tasks"));
+    let list = "Daily Tasks:\n";
+
+    tasks.forEach(task => {
+        list += task.data().title + "\n";
+    });
+
+    alert(list);
+};
+  document.getElementById("manageWithdrawalsBtn").onclick = async function() {
+    const data = await getDocs(collection(db, "Withdrawals"));
+    let list = "Pending Withdrawals:\n";
+    data.forEach(item => {
+        list += JSON.stringify(item.data()) + "\n";
+    });
+    alert(list);
+};
+  document.getElementById("manageReferralsBtn").onclick = async function() {
+    const users = await getDocs(collection(db, "Users"));
+    let list = "User Referrals:\n";
+
+    users.forEach(user => {
+        const data = user.data();
+        list += (data.email || user.id) + " : " + (data.referralCount || 0) + "\n";
+    });
+
+    alert(list);
+};
+  document.getElementById("websiteSettingsBtn").onclick = function() {
+  alert("Website Settings");
+};
+
+document.getElementById("blockUsersBtn").onclick = async function() {
+  const users = await getDocs(collection(db, "Users"));
+  let list = "Registered Users:\n";
+  users.forEach(user => {
+    list += user.id + "\n";
+  });
+  alert(list);
+};
+
+document.getElementById("paymentHistoryBtn").onclick = async function() {
+  const data = await getDocs(collection(db, "Payments"));
+  let list = "Payment History:\n";
+  data.forEach(item => {
+    list += JSON.stringify(item.data()) + "\n";
+  });
+  alert(list);
+};
+
+document.getElementById("notificationsBtn").onclick = async function() {
+  const data = await getDocs(collection(db, "Notifications"));
+  let list = "Notifications:\n";
+  data.forEach(item => {
+    list += JSON.stringify(item.data()) + "\n";
+  });
+  alert(list);
+};
+
+document.getElementById("adminLogoutBtn").onclick = async function() {
+  await signOut(auth);
+  window.location.href = "index.html";
 };
 </script>
   
