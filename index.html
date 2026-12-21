@@ -150,7 +150,7 @@ const auth = getAuth(app);
         });
 
     } catch (error) {
-        taskList.innerHTML = "<p>Unable to load tasks.</p>";
+        taskList.innerHTML = "<p>" + error.message + "</p>";
         console.log(error);
     }
 }
