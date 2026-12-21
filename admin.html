@@ -133,7 +133,20 @@ const firebaseConfig = {
   appId: "1:674722185925:web:c1bff8e8007a1f09cca6ac",
   measurementId: "G-8Q47T5WK6C"
 };
-  
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+onAuthStateChanged(auth, async (user) => {
+  if (!user || user.email !== "irfanleo4124@gmail.com") {
+    alert("Admin access denied");
+    window.location.href = "index.html";
+    return;
+  }
+
+  const users = await getDocs(collection(db, "Users"));
+  document.getElementById("totalUsers").textContent = users.size;
+});  
 </script>
   
 </body>
