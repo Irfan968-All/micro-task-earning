@@ -48,7 +48,7 @@ button {
 
 <div class="container">
    
-<div class="card">
+<div class="card" id="loginCard">
   <h2>Welcome!</h2>
   <p>Earn money by completing small online tasks.</p>
 
@@ -65,7 +65,7 @@ button {
   <button id="logoutBtn" type="button">Logout</button>
 </div>
  
-
+<div id="dashboard" style="display:none;">
 <div class="card">
 <h2>Daily Tasks</h2>
 <div id="taskList">
@@ -94,7 +94,7 @@ button {
 <h2>My Wallet</h2>
 <p>Your earnings will appear here.</p>
 </div>
-
+</div>
 </div>
     <script type="module">
  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
@@ -223,10 +223,11 @@ document.getElementById("loginBtn").onclick = async function() {
 
   if(userCredential.user.email.toLowerCase() === "irfanleo4123@gmail.com") {  
       window.location.href = "admin.html";
-    } else {
-      alert("Login Successful");
-      window.location.href = "dashboard.html";
-    }
+} else {
+    document.getElementById("loginCard").style.display = "none";
+      document.getElementById("dashboard").style.display = "block";
+    alert("Login Successful");
+}  
   } catch (error) {
     alert(error.message);
   }
