@@ -191,7 +191,7 @@ alert("Registration Successful");
     try {
  const userCredential = await signInWithEmailAndPassword(auth, email, password);
 
-if (userCredential.user.email === "irfanleo4123@gmail.com") {
+if ((userCredential.user.email || "").trim().toLowerCase() === "irfanleo4123@gmail.com") {
     window.location.href = "admin.html";
 } else {
     alert("Login Successful");
