@@ -1,340 +1,263 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Micro Task Earning</title>
-
 <style>
-body {
-    margin: 0;
-    font-family: Arial;
-    background: #f1f5f9;
-    text-align: center;
-}
-header {
-    background: #075985;
-    color: white;
-    padding: 25px;
-}
-.container {
-    padding: 20px;
-
-.card {
-    background: white;
-    padding: 20px;
-    margin: 15px auto;
-    max-width: 350px;
-    border-radius: 12px;
-    box-shadow: 0 2px 8px #ccc;
-}
-button {
-    background: #0284c7;
-    color: white;
-    border: none;
-    padding: 12px 25px;
-    border-radius: 7px;
-    font-size: 16px
-}
+:root{--navy:#14213d;--blue:#2563eb;--bg:#f3f6fb;--muted:#64748b;--line:#e2e8f0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#172033;font:15px Arial,sans-serif}
+header{background:var(--navy);color:#fff;padding:18px 16px;font-size:21px;font-weight:700}
+main{max-width:980px;margin:auto;padding:16px}.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;margin:0 0 16px;box-shadow:0 3px 14px #0f172a0a}
+h2{font-size:20px;margin:0 0 14px}h3{font-size:17px;margin:0 0 9px}
+input,textarea{display:block;width:100%;padding:12px;margin:8px 0 13px;border:1px solid #cbd5e1;border-radius:9px;font-size:15px;background:#fff}
+textarea{min-height:90px;resize:vertical}button{border:0;border-radius:9px;padding:12px 16px;margin:4px 4px 4px 0;background:var(--blue);color:#fff;font-weight:700;cursor:pointer}
+button.secondary{background:#e8efff;color:#1d4ed8}button.danger{background:#b91c1c}button:disabled{opacity:.55;cursor:not-allowed}
+.hidden{display:none!important}.muted{color:var(--muted);font-size:13px}.msg{white-space:pre-wrap;margin-top:10px;color:#166534}.err{color:#b91c1c}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.stat{background:#eef4ff;border-radius:11px;padding:15px}.stat span{display:block;color:var(--muted);font-size:13px}.stat strong{display:block;font-size:23px;margin-top:7px}
+.task,.submission{border:1px solid var(--line);border-radius:11px;padding:14px;margin:12px 0}.task img{max-width:100%;max-height:220px;display:block;margin:8px 0;border-radius:8px}.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+a{color:#1d4ed8;overflow-wrap:anywhere}
+@media(max-width:600px){.grid{grid-template-columns:1fr}main{padding:11px}.card{padding:15px}}
 </style>
 </head>
-
 <body>
+<header>Micro Task Earning</header>
+<main>
+<section id="authView" class="card">
+<h2>Welcome</h2><p class="muted">Create an account or sign in to continue.</p>
+<input id="email" type="email" autocomplete="email" placeholder="Email address">
+<input id="password" type="password" autocomplete="current-password" placeholder="Password (at least 6 characters)">
+<button id="loginBtn">Login</button><button id="registerBtn" class="secondary">Register</button>
+<button id="googleBtn" class="secondary">Continue with Google</button>
+<button id="forgotBtn" class="secondary">Forgot password?</button>
+<div id="authMsg" class="msg" role="status"></div>
+</section>
 
-<header>
-<h1>Micro Task Earning</h1>
-<p>Work Online & Earn Rewards</p>
-</header>
-
-<div class="container">
-   
-<div class="card" id="loginCard">
-  <h2>Welcome!</h2>
-  <p>Earn money by completing small online tasks.</p>
-
-  <input type="email" id="emailInput" placeholder="Enter Your Email" style="width:90%;padding:12px;margin:8px;">
-  
-  <input type="password" id="passwordInput" placeholder="Enter Your Password" style="width:90%;padding:12px;margin:8px;">
-
-  <button id="registerBtn" type="button">Register Now</button>
-
-  <button id="loginBtn" type="button">Login</button>
-
-  <button id="resetBtn" type="button">Forgot Password</button>
-
-  <button id="logoutBtn" type="button">Logout</button>
-</div>
- 
-<div id="dashboard" style="display:none;">
-<div class="card">
-<h2>Daily Tasks</h2>
-<div id="taskList">
-    <p>Loading Daily Tasks...</p>
+<section id="appView" class="hidden">
+<div class="card row"><div><h2>Dashboard</h2><div id="welcome" class="muted"></div></div><button id="logoutBtn" class="danger">Logout</button></div>
+<div class="grid">
+<div class="stat"><span>Wallet balance</span><strong><b id="walletValue">0</b> PKR</strong></div>
+<div class="stat"><span>Available tasks</span><strong id="taskCount">0</strong></div>
+<div class="stat"><span>Referrals</span><strong id="refCount">0</strong></div>
 </div>
 
-<div id="taskSubmission">
-    <h3>Submit Completed Task</h3>
-    <input type="text" id="taskId" placeholder="Task ID">
-    
-    <input type="file" id="proofImage" accept="image/*">
-    <img id="proofPreview" style="max-width:200px; display:none; margin:10px auto;">
-   <button id="submitTaskBtn" type="button">Submit Task</button> 
-    <p id="taskMessage"></p>
+<div class="card"><h2>Daily Tasks</h2><div id="tasksArea">Loading tasks…</div></div>
+
+<div class="card"><h2>My Referrals</h2><p class="muted">Share your link. Referral rewards are not automatic; an admin must configure and approve any reward.</p>
+<input id="refLink" readonly><button id="copyRefBtn">Copy referral link</button><div id="refMsg" class="msg"></div></div>
+
+<div id="adminArea" class="hidden">
+<div class="card"><h2>Admin Dashboard</h2><p class="muted">Administrator account verified.</p></div>
+<div class="card"><h2>Create a task</h2>
+<input id="taskTitle" placeholder="Task title">
+<textarea id="taskDescription" placeholder="Task instructions"></textarea>
+<input id="taskReward" type="number" min="1" placeholder="Reward (PKR)">
+<input id="taskImage" type="url" placeholder="Optional image URL (https://…)">
+<button id="publishBtn">Publish task</button><div id="adminMsg" class="msg"></div></div>
+<div class="card"><h2>Task submissions</h2><div id="submissionsArea">Loading submissions…</div></div>
 </div>
-</div>
-<div class="card">
-<h2>My Referrals</h2>
-<p>Invite friends and earn rewards.</p>
-<p id="referralCount">Total Referrals: 0</p>
-<p>Your Referral Link:</p>
-<input id="referralLink" type="text" readonly>
-<button id="copyReferralBtn">Copy Link</button>
-</div>
-<div class="card">
-<h2>My Wallet</h2>
-<p>Your earnings will appear here.</p>
-</div>
-</div>
-</div>
-    <script type="module">
- import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-analytics.js";
+</section>
+</main>
 
-import {
-  getAuth,
-  setPersistence,
-  browserLocalPersistence,
-  sendPasswordResetEmail,
-  createUserWithEmailAndPassword,
-  signInWithEmailAndPassword,
-  signOut
-} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js"></script>
+<script>
+"use strict";
+const firebaseConfig = {
+  apiKey: "AIzaSyDEyfNz5AgBy3TtK_qLa8DUFf9aa1HoLhY",
+  authDomain: "micro-task-earning-9d65d.firebaseapp.com",
+  projectId: "micro-task-earning-9d65d",
+  storageBucket: "micro-task-earning-9d65d.firebasestorage.app",
+  messagingSenderId: "674722185925",
+  appId: "1:674722185925:web:c1bff8e8007a1f09cca6ac",
+  measurementId: "G-8Q47T5WK6C"
+};
+const ADMIN_EMAIL = "irfanleo4123@gmail.com";
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+const storage = firebase.storage();
+const $ = id => document.getElementById(id);
+let currentUser = null, isAdmin = false, stopTasks = null, stopSubs = null, stopProfile = null;
 
-import {
-  getFirestore,
-  doc,
-  setDoc,
-  collection,
-  getDocs,
-  getDoc,
-  addDoc,
-  serverTimestamp,
-  updateDoc,
-  increment
-} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+function setMessage(id, text, error=false) {
+  const el=$(id); if(!el) return;
+  el.textContent=text; el.className=error?"msg err":"msg";
+}
+function show(id, yes){$(id).classList.toggle("hidden",!yes);}
+function safe(s){return String(s ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function fmt(n){return Number(n||0).toLocaleString("en-PK");}
+function codeFor(uid){return "MTE"+uid.slice(0,10).toUpperCase();}
+function stopListeners(){
+  [stopTasks,stopSubs,stopProfile].forEach(fn=>{if(typeof fn==="function")fn();});
+  stopTasks=stopSubs=stopProfile=null;
+}
+async function ensureProfile(user){
+  const ref=db.collection("Users").doc(user.uid);
+  const snap=await ref.get();
+  if(!snap.exists){
+    await ref.set({
+      uid:user.uid,email:user.email||"",referralCode:codeFor(user.uid),
+      referredBy:new URLSearchParams(location.search).get("ref")||"",
+      walletBalance:0,referralCount:0,
+      createdAt:firebase.firestore.FieldValue.serverTimestamp()
+    });
+  }
+}
+$("loginBtn").onclick=async()=>{
+  const email=$("email").value.trim(), password=$("password").value;
+  if(!email||!password){setMessage("authMsg","Enter your email and password.",true);return;}
+  $("loginBtn").disabled=true;
+  try{await auth.signInWithEmailAndPassword(email,password);}
+  catch(e){setMessage("authMsg",e.message,true);}
+  finally{$("loginBtn").disabled=false;}
+};
+$("registerBtn").onclick=async()=>{
+  const email=$("email").value.trim(), password=$("password").value;
+  if(!email||password.length<6){setMessage("authMsg","Enter a valid email and a password with at least 6 characters.",true);return;}
+  $("registerBtn").disabled=true;
+  try{
+    const result=await auth.createUserWithEmailAndPassword(email,password);
+    await ensureProfile(result.user);
+  }catch(e){setMessage("authMsg",e.message,true);}
+  finally{$("registerBtn").disabled=false;}
+};
+$("googleBtn").onclick=async()=>{
+  try{
+    const provider=new firebase.auth.GoogleAuthProvider();
+    const result=await auth.signInWithPopup(provider);
+    await ensureProfile(result.user);
+  }catch(e){setMessage("authMsg",e.message,true);}
+};
+$("forgotBtn").onclick=async()=>{
+  const email=$("email").value.trim();
+  if(!email){setMessage("authMsg","Enter your email first.",true);return;}
+  try{await auth.sendPasswordResetEmail(email);setMessage("authMsg","Password reset email sent. Check your inbox.");}
+  catch(e){setMessage("authMsg",e.message,true);}
+};
+$("logoutBtn").onclick=()=>auth.signOut();
+$("copyRefBtn").onclick=async()=>{
+  try{await navigator.clipboard.writeText($("refLink").value);setMessage("refMsg","Referral link copied.");}
+  catch(e){$("refLink").select();setMessage("refMsg","Select and copy the link manually.",true);}
+};
 
-import {
-  getStorage,
-  ref,
-  uploadBytes,
-  getDownloadURL
-} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-storage.js"; 
-  // TODO: Add SDKs for Firebase products that you want to use
-  // https://firebase.google.com/docs/web/setup#available-libraries
+auth.onAuthStateChanged(async user=>{
+  stopListeners(); currentUser=user; isAdmin=!!user && (user.email||"").toLowerCase()===ADMIN_EMAIL.toLowerCase();
+  show("authView",!user); show("appView",!!user); show("adminArea",isAdmin);
+  if(!user)return;
+  $("welcome").textContent=user.email||"Signed in";
+  try{
+    await ensureProfile(user);
+    $("refLink").value=location.origin+location.pathname+"?ref="+encodeURIComponent(codeFor(user.uid));
+    stopProfile=db.collection("Users").doc(user.uid).onSnapshot(doc=>{
+      const d=doc.data()||{};
+      $("walletValue").textContent=fmt(d.walletBalance);
+      $("refCount").textContent=fmt(d.referralCount);
+    },e=>setMessage("authMsg","Profile error: "+e.message,true));
+    listenTasks();
+    if(isAdmin)listenSubmissions();
+  }catch(e){setMessage("authMsg","Could not load your account: "+e.message,true);}
+});
 
-  // Your web app's Firebase configuration
-  // For Firebase JS SDK v7.20.0 and later, measurementId is optional
-  const firebaseConfig = {
-    apiKey: "AIzaSyDEyfNz5AgBy3TtK_qLa8DUFf9aa1HoLhY",
-    authDomain: "micro-task-earning-9d65d.firebaseapp.com",
-    projectId: "micro-task-earning-9d65d",
-    storageBucket: "micro-task-earning-9d65d.firebasestorage.app",
-    messagingSenderId: "674722185925",
-    appId: "1:674722185925:web:c1bff8e8007a1f09cca6ac",
-    measurementId: "G-8Q47T5WK6C"
-  };
-
-  // Initialize Firebase
-  const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-  const db = getFirestore(app);
-       const storage = getStorage(app); 
-        async function loadDailyTasks() {
-    const taskList = document.getElementById("taskList");
-
-    try {
-        const snapshot = await getDocs(collection(db, "Tasks"));
-
-        taskList.innerHTML = "";
-
-        if (snapshot.empty) {
-            taskList.innerHTML = "<p>No tasks available.</p>";
-            return;
-        }
-
-        snapshot.forEach((task) => {
-            const data = task.data();
-
-            taskList.innerHTML += `
-                <div class="card">
-                    <h3>${data.title || "Daily Task"}</h3>
-                    <p>${data.description || ""}</p>
-                    <p>Reward: ${data.reward || 0}</p>
-                </div>
-            `;
-        });
-
-    } catch (error) {
-        taskList.innerHTML = "<p>" + error.message + "</p>";
-        console.log(error);
-    }
+function listenTasks(){
+  stopTasks=db.collection("Tasks").onSnapshot(snapshot=>{
+    const active=snapshot.docs.filter(doc=>{
+      const d=doc.data(); return String(d.Status||d.status||"Active").toLowerCase()==="active";
+    });
+    $("taskCount").textContent=active.length;
+    const area=$("tasksArea"); area.innerHTML="";
+    if(!active.length){area.textContent="No active tasks are available right now.";return;}
+    active.forEach(doc=>{
+      const d=doc.data(), title=d.Title||d.title||"Task", desc=d.description||d.Description||"", reward=d.rewards??d.reward??0, image=d.imageUrl||"";
+      const box=document.createElement("article"); box.className="task";
+      box.innerHTML=`<h3>${safe(title)}</h3><p>${safe(desc)}</p>${image?`<img src="${safe(image)}" alt="Task image" loading="lazy">`:""}<p><b>Reward: ${fmt(reward)} PKR</b></p><textarea placeholder="Write your work details or proof link" aria-label="Submission details"></textarea><input type="file" accept="image/*,.pdf"><button>Submit task</button><div class="msg"></div>`;
+      const btn=box.querySelector("button"), note=box.querySelector("textarea"), fileInput=box.querySelector("input[type=file]"), status=box.querySelector(".msg");
+      btn.onclick=async()=>{
+        btn.disabled=true;
+        try{
+          let fileUrl="";
+          const file=fileInput.files[0];
+          if(file){
+            if(file.size>8*1024*1024)throw new Error("File must be 8 MB or smaller.");
+            const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+            const ref=storage.ref(`taskProofs/${currentUser.uid}/${Date.now()}_${safeName}`);
+            const uploaded=await ref.put(file); fileUrl=await uploaded.ref.getDownloadURL();
+          }
+          await db.collection("TaskSubmissions").add({
+            userId:currentUser.uid,userEmail:currentUser.email||"",taskId:doc.id,
+            taskTitle:title,note:note.value.trim(),fileUrl,status:"pending",
+            submittedAt:firebase.firestore.FieldValue.serverTimestamp()
+          });
+          status.textContent="Submission sent. It is waiting for admin review.";
+          note.value="";fileInput.value="";
+        }catch(e){status.textContent=e.message;status.className="msg err";}
+        finally{btn.disabled=false;}
+      };
+      area.appendChild(box);
+    });
+  },e=>{$("tasksArea").textContent="Tasks could not load: "+e.message;});
 }
 
-loadDailyTasks();
-
-document.getElementById("registerBtn").onclick = async function() {
-  const email = document.getElementById("emailInput").value.trim();
-  const password = document.getElementById("passwordInput").value;
-
-  if (!email || !password) {
-    alert("Please enter Email and Password");
-    return;
-  }
-
-  try {
-    const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-
-    await setDoc(doc(db, "Users", userCredential.user.uid), {
-      email: email,
-      balance: 0,
-      phone: "",
-      referrals: 0,
-      referredBy: new URLSearchParams(window.location.search).get("ref") || ""
+$("publishBtn").onclick=async()=>{
+  if(!isAdmin){setMessage("adminMsg","Admin access required.",true);return;}
+  const title=$("taskTitle").value.trim(), description=$("taskDescription").value.trim();
+  const reward=Number($("taskReward").value), imageUrl=$("taskImage").value.trim();
+  if(!title||!description||!Number.isFinite(reward)||reward<=0){setMessage("adminMsg","Enter a title, instructions and a reward greater than zero.",true);return;}
+  $("publishBtn").disabled=true;
+  try{
+    await db.collection("Tasks").add({
+      Title:title,description,rewards:reward,imageUrl,Status:"Active",
+      createdBy:currentUser.uid,createdAt:firebase.firestore.FieldValue.serverTimestamp()
     });
-
-    alert("Registration Successful");
-  } catch (error) {
-    alert(error.message);
-  }
+    $("taskTitle").value="";$("taskDescription").value="";$("taskReward").value="";$("taskImage").value="";
+    setMessage("adminMsg","Task published successfully.");
+  }catch(e){setMessage("adminMsg",e.message,true);}
+  finally{$("publishBtn").disabled=false;}
 };
 
-document.getElementById("loginBtn").onclick = async function() {
- alert("Login button is working");   
-  const email = document.getElementById("emailInput").value.trim();
-  const password = document.getElementById("passwordInput").value;
-
-  if (!email || !password) {
-    alert("Please enter Email and Password");
-    return;
-  }
-
-  try {
-      await setPersistence(auth, browserLocalPersistence);
-    const userCredential = await signInWithEmailAndPassword(auth, email, password);
-
-  document.getElementById("loginCard").style.display = "none";
-document.getElementById("dashboard").style.display = "block";
-alert("Login Successful");  
-  } catch (error) {
-    alert(error.message);
-  }
-};
-
-document.getElementById("resetBtn").onclick = async function() {
-  const email = document.getElementById("emailInput").value.trim();
-
-  if (!email) {
-    alert("Please enter your Email");
-    return;
-  }
-
-  try {
-    await sendPasswordResetEmail(auth, email);
-    alert("Password reset link sent to your Gmail");
-  } catch (error) {
-    alert(error.message);
-  }
-};
- 
- document.getElementById("logoutBtn").onclick = async function() {
-    try {
-        await signOut(auth);
-        alert("Logout Successful");
-    } catch (error) {
-        alert(error.message);
-    }
-};
-
-document.getElementById("copyReferralBtn").onclick = async function() {
-    const user = auth.currentUser;
-
-    if (!user) {
-        alert("Please login first");
-        return;
-    }
-
-    const link = window.location.origin + window.location.pathname + "?ref=" + user.uid;
-
-    document.getElementById("referralLink").value = link;
-
-    try {
-        await navigator.clipboard.writeText(link);
-        alert("Referral Link Copied Successfully!");
-    } catch (error) {
-        alert("Please copy your referral link manually");
-      
-};  
-  document.getElementById("proofImage").addEventListener("change", function(event) {
-    const file = event.target.files[0];
-    const preview = document.getElementById("proofPreview");
-
-    if (file) {
-        const reader = new FileReader();
-        reader.onload = function() {
-            preview.src = reader.result;
-            preview.style.display = "block";
-        };
-        reader.readAsDataURL(file);
-    }
-});  
-   document.getElementById("submitTaskBtn").onclick = async function() {
-    const user = auth.currentUser;
-    const taskId = document.getElementById("taskId").value.trim();
-    const file = document.getElementById("proofImage").files[0];
-
-    if (!user) {
-        alert("Please login first");
-        return;
-    }
-
-    if (!taskId || !file) {
-        alert("Please enter Task ID and select Screenshot");
-        return;
-    }
-
-    if (!file.type.startsWith("image/")) {
-        alert("Please select an image");
-        return;
-    }
-
-    try {
-        const imageRef = ref(storage, "taskProofs/" + user.uid + "/" + Date.now() + "_" + file.name);
-
-        await uploadBytes(imageRef, file);
-
-        const imageURL = await getDownloadURL(imageRef);
-
-        await addDoc(collection(db, "TaskSubmissions"), {
-            userId: user.uid,
-            taskId: taskId,
-            proofImage: imageURL,
-            status: "Pending",
-            submittedAt: serverTimestamp()
-        });
-
-        document.getElementById("taskMessage").innerText =
-            "Task submitted successfully! Waiting for approval.";
-
-        document.getElementById("taskId").value = "";
-        document.getElementById("proofImage").value = "";
-
-    } catch (error) {
-        alert(error.message);
-    }
-};   
-       const analytics = getAnalytics(app);
+function listenSubmissions(){
+  stopSubs=db.collection("TaskSubmissions").orderBy("submittedAt","desc").onSnapshot(snapshot=>{
+    const area=$("submissionsArea");area.innerHTML="";
+    if(snapshot.empty){area.textContent="No submissions yet.";return;}
+    snapshot.forEach(doc=>{
+      const d=doc.data(), status=String(d.status||"pending").toLowerCase();
+      const box=document.createElement("div");box.className="submission";
+      box.innerHTML=`<b>${safe(d.taskTitle||d.taskId||"Task")}</b><p class="muted">${safe(d.userEmail||d.userId||"User")} · ${safe(status)}</p><p>${safe(d.note||"No written details")}</p>${d.fileUrl?`<p><a href="${safe(d.fileUrl)}" target="_blank" rel="noopener">Open submitted file</a></p>`:""}<div class="actions"></div>`;
+      const actions=box.querySelector(".actions");
+      if(status==="pending"){
+        const approve=document.createElement("button");approve.textContent="Approve";
+        const reject=document.createElement("button");reject.textContent="Reject";reject.className="danger";
+        approve.onclick=()=>reviewSubmission(doc.id,d,true,approve,reject);
+        reject.onclick=()=>reviewSubmission(doc.id,d,false,approve,reject);
+        actions.append(approve,reject);
+      }
+      area.appendChild(box);
+    });
+  },e=>{$("submissionsArea").textContent="Submissions error: "+e.message;});
+}
+async function reviewSubmission(id,data,approved,approveBtn,rejectBtn){
+  if(!isAdmin)return;
+  approveBtn.disabled=true;rejectBtn.disabled=true;
+  try{
+    const subRef=db.collection("TaskSubmissions").doc(id);
+    const userRef=db.collection("Users").doc(data.userId);
+    await db.runTransaction(async tx=>{
+      const sub=await tx.get(subRef);
+      if(!sub.exists)throw new Error("Submission no longer exists.");
+      if(String((sub.data().status||"pending")).toLowerCase()!=="pending")throw new Error("This submission has already been reviewed.");
+      tx.update(subRef,{status:approved?"approved":"rejected",reviewedAt:firebase.firestore.FieldValue.serverTimestamp(),reviewedBy:currentUser.uid});
+      if(approved){
+        const taskSnap=await tx.get(db.collection("Tasks").doc(data.taskId));
+        const task=taskSnap.exists?taskSnap.data():{};
+        const reward=Number(task.rewards??task.reward??0);
+        if(!Number.isFinite(reward)||reward<=0)throw new Error("Task reward is invalid.");
+        tx.update(userRef,{walletBalance:firebase.firestore.FieldValue.increment(reward)});
+      }
+    });
+  }catch(e){alert("Could not review submission: "+e.message);approveBtn.disabled=false;rejectBtn.disabled=false;}
+}
 </script>
-    
-
 </body>
 </html>
