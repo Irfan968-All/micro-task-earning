@@ -1,1 +1,271 @@
 
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Micro Task Earning Dashboard</title>
+
+<style>
+body {
+    font-family: Arial;
+    background: #f1f5f9;
+    margin: 0;
+    text-align: center;
+}
+header {
+    background: #075985;
+    color: white;
+    padding: 20px;
+}
+.card {
+    background: white;
+    padding: 20px;
+    margin: 15px auto;
+    max-width: 400px;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px #ccc;
+}
+button {
+    background: #0284c7;
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 7px;
+    margin: 5px;
+}
+input {
+    padding: 12px;
+    margin: 6px;
+    width: 85%;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>Micro Task Earning</h1>
+<p>My Dashboard</p>
+</header>
+
+<div class="card">
+<h2>Welcome!</h2>
+<p id="userEmail">Loading Account...</p>
+<button id="logoutBtn">Logout</button>
+</div>
+
+<div class="card">
+<h2>My Wallet</h2>
+<h3 id="balance">Balance: 0</h3>
+<p id="referrals">Total Referrals: 0</p>
+</div>
+
+<div class="card">
+<h2>Daily Tasks</h2>
+<div id="taskList">Loading Tasks...</div>
+</div>
+
+<div class="card">
+<h2>Submit Completed Task</h2>
+<input id="taskId" placeholder="Enter Task ID">
+<input id="proofLink" placeholder="Proof Screenshot Link">
+<button id="submitTaskBtn">Submit Task</button>
+<p id="taskMessage"></p>
+</div>
+
+<div class="card">
+<h2>My Referral Link</h2>
+<input id="referralLink" readonly>
+<button id="copyBtn">Copy Referral Link</button>
+</div>
+
+<script type="module">
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+
+import {
+getAuth,
+onAuthStateChanged,
+signOut
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+
+import {
+getFirestore,
+doc,
+getDoc,
+collection,
+getDocs,
+addDoc,
+serverTimestamp
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+const firebaseConfig = {
+apiKey: "AIzaSyDEyfNz5AgBy3TtK_qLa8DUFf9aa1HoLhY",
+authDomain: "micro-task-earning-9d65d.firebaseapp.com",
+projectId: "micro-task-earning-9d65d",
+storageBucket: "micro-task-earning-9d65d.firebasestorage.app",
+messagingSenderId: "674722185925",
+appId: "1:674722185925:web:c1bff8e8007a1f09cca6ac",
+measurementId: "G-8Q47T5WK6C"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+let currentUser = null;
+
+onAuthStateChanged(auth, async (user) => {
+
+if (!user) {
+window.location.href = "index.html";
+return;
+}
+
+currentUser = user;
+
+document.getElementById("userEmail").innerText =
+"Email: " + user.email;
+
+document.getElementById("referralLink").value =
+new URL("index.html", window.location.href).href +
+"?ref=" + user.uid;
+
+await loadUserData();
+await loadTasks();
+
+});
+
+async function loadUserData() {
+
+try {
+
+const userRef = doc(db, "Users", currentUser.uid);
+const userSnap = await getDoc(userRef);
+
+if (userSnap.exists()) {
+
+const data = userSnap.data();
+
+document.getElementById("balance").innerText =
+"Balance: " + (data.balance || 0);
+
+document.getElementById("referrals").innerText =
+"Total Referrals: " + (data.referralCount || 0);
+
+}
+
+} catch(error) {
+console.log(error);
+}
+
+}
+
+async function loadTasks() {
+
+const list = document.getElementById("taskList");
+
+try {
+
+const snapshot = await getDocs(collection(db, "Tasks"));
+
+list.innerHTML = "";
+
+if (snapshot.empty) {
+list.innerText = "No tasks available yet.";
+return;
+}
+
+snapshot.forEach((task) => {
+
+const data = task.data();
+
+const card = document.createElement("div");
+card.className = "card";
+
+const title = document.createElement("h3");
+title.textContent = data.title || "Daily Task";
+
+const description = document.createElement("p");
+description.textContent = data.description || "";
+
+const reward = document.createElement("p");
+reward.textContent = "Reward: " + (data.reward || 0);
+
+card.append(title, description, reward);
+list.appendChild(card);
+
+});
+
+} catch(error) {
+list.innerText = error.message;
+}
+
+}
+
+document.getElementById("submitTaskBtn").onclick =
+async function() {
+
+const taskId = document.getElementById("taskId").value.trim();
+const proofLink = document.getElementById("proofLink").value.trim();
+
+if (!currentUser) {
+alert("Please login first");
+return;
+}
+
+if (!taskId || !proofLink) {
+alert("Please enter Task ID and Proof Link");
+return;
+}
+
+try {
+
+await addDoc(collection(db, "TaskSubmissions"), {
+userId: currentUser.uid,
+taskId: taskId,
+proofLink: proofLink,
+status: "Pending",
+submittedAt: serverTimestamp()
+});
+
+document.getElementById("taskMessage").innerText =
+"Task submitted successfully! Waiting for approval.";
+
+document.getElementById("taskId").value = "";
+document.getElementById("proofLink").value = "";
+
+} catch(error) {
+alert(error.message);
+}
+
+};
+
+document.getElementById("copyBtn").onclick =
+async function() {
+
+const link = document.getElementById("referralLink").value;
+
+try {
+await navigator.clipboard.writeText(link);
+alert("Referral Link Copied!");
+} catch(error) {
+alert("Please copy the link manually.");
+}
+
+};
+
+document.getElementById("logoutBtn").onclick =
+async function() {
+
+await signOut(auth);
+window.location.href = "index.html";
+
+};
+
+</script>
+
+</body>
+</html>
