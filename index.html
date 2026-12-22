@@ -209,6 +209,7 @@ document.getElementById("loginBtn").onclick = async function() {
   }
 
   try {
+      await setPersistence(auth, browserLocalPersistence);
     const userCredential = await signInWithEmailAndPassword(auth, email, password);
 
     if (userCredential.user.email.toLowerCase() === "irfanleo4124@gmail.com") {
