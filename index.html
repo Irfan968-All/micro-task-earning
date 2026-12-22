@@ -221,13 +221,9 @@ document.getElementById("loginBtn").onclick = async function() {
       await setPersistence(auth, browserLocalPersistence);
     const userCredential = await signInWithEmailAndPassword(auth, email, password);
 
-  if(userCredential.user.email.toLowerCase() === "irfanleo4123@gmail.com") {  
-      window.location.href = "admin.html";
-} else {
-    document.getElementById("loginCard").style.display = "none";
-      document.getElementById("dashboard").style.display = "block";
-    alert("Login Successful");
-}  
+  document.getElementById("loginCard").style.display = "none";
+document.getElementById("dashboard").style.display = "block";
+alert("Login Successful");  
   } catch (error) {
     alert(error.message);
   }
