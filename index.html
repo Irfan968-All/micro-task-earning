@@ -75,8 +75,10 @@ button {
 <div id="taskSubmission">
     <h3>Submit Completed Task</h3>
     <input type="text" id="taskId" placeholder="Task ID">
-    <input type="text" id="proofLink" placeholder="Proof Screenshot Link">
-    <button id="submitTaskBtn">Submit Task</button>
+    
+    <input type="file" id="proofImage" accept="image/*">
+    <img id="proofPreview" style="max-width:200px; display:none; margin:10px auto;">
+   <button id="submitTaskBtn" type="button">Submit Task</button> 
     <p id="taskMessage"></p>
 </div>
 </div>
@@ -112,6 +114,12 @@ button {
             updateDoc,
 increment
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+        import {
+  getStorage,
+  ref,
+  uploadBytes,
+  getDownloadURL
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-storage.js";
   // TODO: Add SDKs for Firebase products that you want to use
   // https://firebase.google.com/docs/web/setup#available-libraries
 
@@ -131,6 +139,7 @@ increment
   const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
   const db = getFirestore(app);
+       const storage = getStorage(app); 
         async function loadDailyTasks() {
     const taskList = document.getElementById("taskList");
 
@@ -255,28 +264,52 @@ document.getElementById("copyReferralBtn").onclick = async function() {
         alert("Referral Link Copied Successfully!");
     } catch (error) {
         alert("Please copy your referral link manually");
-    }
+      
 };  
-      document.getElementById("submitTaskBtn").onclick = async function() {
+  document.getElementById("proofImage").addEventListener("change", function(event) {
+    const file = event.target.files[0];
+    const preview = document.getElementById("proofPreview");
+
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function() {
+            preview.src = reader.result;
+            preview.style.display = "block";
+        };
+        reader.readAsDataURL(file);
+    }
+});  
+   document.getElementById("submitTaskBtn").onclick = async function() {
     const user = auth.currentUser;
     const taskId = document.getElementById("taskId").value.trim();
-    const proofLink = document.getElementById("proofLink").value.trim();
+    const file = document.getElementById("proofImage").files[0];
 
     if (!user) {
         alert("Please login first");
         return;
     }
 
-    if (!taskId || !proofLink) {
-        alert("Please enter Task ID and Proof Link");
+    if (!taskId || !file) {
+        alert("Please enter Task ID and select Screenshot");
+        return;
+    }
+
+    if (!file.type.startsWith("image/")) {
+        alert("Please select an image");
         return;
     }
 
     try {
+        const imageRef = ref(storage, "taskProofs/" + user.uid + "/" + Date.now() + "_" + file.name);
+
+        await uploadBytes(imageRef, file);
+
+        const imageURL = await getDownloadURL(imageRef);
+
         await addDoc(collection(db, "TaskSubmissions"), {
             userId: user.uid,
             taskId: taskId,
-            proofLink: proofLink,
+            proofImage: imageURL,
             status: "Pending",
             submittedAt: serverTimestamp()
         });
@@ -285,12 +318,12 @@ document.getElementById("copyReferralBtn").onclick = async function() {
             "Task submitted successfully! Waiting for approval.";
 
         document.getElementById("taskId").value = "";
-        document.getElementById("proofLink").value = "";
+        document.getElementById("proofImage").value = "";
 
     } catch (error) {
         alert(error.message);
     }
-};  
+};   
        const analytics = getAnalytics(app);
 </script>
     
