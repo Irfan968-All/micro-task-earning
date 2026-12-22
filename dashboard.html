@@ -100,7 +100,12 @@ getDocs,
 addDoc,
 serverTimestamp
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
-
+import {
+  getStorage,
+  ref,
+  uploadBytes,
+  getDownloadURL
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-storage.js";
 const firebaseConfig = {
 apiKey: "AIzaSyDEyfNz5AgBy3TtK_qLa8DUFf9aa1HoLhY",
 authDomain: "micro-task-earning-9d65d.firebaseapp.com",
@@ -114,7 +119,7 @@ measurementId: "G-8Q47T5WK6C"
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
-
+const storage = getStorage(app);
 let currentUser = null;
 
 onAuthStateChanged(auth, async (user) => {
