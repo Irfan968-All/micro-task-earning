@@ -214,36 +214,44 @@ document.getElementById("submitTaskBtn").onclick =
 async function() {
 
 const taskId = document.getElementById("taskId").value.trim();
-const proofLink = document.getElementById("proofLink").value.trim();
+const proofFile = document.getElementById("proofImage").files[0];
 
 if (!currentUser) {
 alert("Please login first");
 return;
 }
 
-if (!taskId || !proofLink) {
-alert("Please enter Task ID and Proof Link");
+if (!taskId || !proofFile) {
+alert("Please enter Task ID and select proof image");
 return;
 }
 
 try {
+  const imageRef = ref(
+    storage,
+    "taskProofs/" + currentUser.uid + "/" + Date.now() + "_" + proofFile.name
+  );
 
-await addDoc(collection(db, "TaskSubmissions"), {
-userId: currentUser.uid,
-taskId: taskId,
-proofLink: proofLink,
-status: "Pending",
-submittedAt: serverTimestamp()
-});
+  await uploadBytes(imageRef, proofFile);
 
-document.getElementById("taskMessage").innerText =
-"Task submitted successfully! Waiting for approval.";
+  const imageURL = await getDownloadURL(imageRef);
 
-document.getElementById("taskId").value = "";
-document.getElementById("proofLink").value = "";
+  await addDoc(collection(db, "TaskSubmissions"), {
+    userId: currentUser.uid,
+    taskId: taskId,
+    proofLink: imageURL,
+    status: "Pending",
+    submittedAt: serverTimestamp()
+  });
+
+  document.getElementById("taskMessage").innerText =
+    "Task submitted successfully! Waiting for approval.";
+
+  document.getElementById("taskId").value = "";
+  document.getElementById("proofImage").value = "";
 
 } catch(error) {
-alert(error.message);
+  alert(error.message);
 }
 
 };
