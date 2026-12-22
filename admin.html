@@ -141,7 +141,7 @@ const auth = getAuth(app);
 const db = getFirestore(app);
 
 onAuthStateChanged(auth, async (user) => {
-  if (!user || user.email !== "irfanleo4123@gmail.com") {
+if (!user || (user.email || "").trim().toLowerCase() !== "irfanleo4123@gmail.com") {  
     alert("Admin access denied");
     window.location.href = "index.html";
     return;
