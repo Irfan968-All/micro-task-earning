@@ -309,7 +309,7 @@ async function reviewSubmission(id,data,approved,approveBtn,rejectBtn){
 $("depositBtn").onclick = async () => {
   const amount = Number($("depositAmount").value);
   const phone = $("depositPhone").value.trim();
-  const txid = $("depositTxid").value.trim();
+  const txid = $("depositTxn").value.trim();
   const msg = $("depositMsg");
   const btn = $("depositBtn");
 
