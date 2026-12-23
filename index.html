@@ -45,7 +45,54 @@ a{color:#1d4ed8;overflow-wrap:anywhere}
 
 <div class="card"><h2>My Referrals</h2><p class="muted">Share your link. Referral rewards are not automatic; an admin must configure and approve any reward.</p>
 <input id="refLink" readonly><button id="copyRefBtn">Copy referral link</button><div id="refMsg" class="msg"></div></div>
+<!-- DEPOSIT SECTION -->
+<div class="card">
+<h2>Deposit Funds</h2>
+<p class="muted">Send payment through JazzCash and enter your transaction details.</p>
 
+<p><b>JazzCash Number:</b> 03077443043</p>
+<p><b>Account Name:</b> Abdul Khaliq</p>
+
+<label>Deposit Amount (PKR)</label>
+<input id="depositAmount" type="number" min="1" placeholder="Enter amount">
+
+<label>Your JazzCash Number</label>
+<input id="depositPhone" type="tel" placeholder="03XXXXXXXXX">
+
+<label>Transaction ID</label>
+<input id="depositTxn" type="text" placeholder="Enter transaction ID">
+
+<button type="button" id="depositBtn">Submit Deposit</button>
+<div id="depositMsg" class="msg"></div>
+</div>
+
+<!-- WITHDRAW SECTION -->
+<div class="card">
+<h2>Withdraw Funds</h2>
+<p class="muted">Request withdrawal to your JazzCash account.</p>
+
+<label>Withdrawal Amount (PKR)</label>
+<input id="withdrawAmount" type="number" min="1" placeholder="Enter amount">
+
+<label>Your JazzCash Number</label>
+<input id="withdrawPhone" type="tel" placeholder="03XXXXXXXXX">
+
+<label>Account Holder Name</label>
+<input id="withdrawName" type="text" placeholder="Enter account name">
+
+<button type="button" id="withdrawBtn">Submit Withdrawal</button>
+<div id="withdrawMsg" class="msg"></div>
+</div>
+
+<!-- TRANSACTION HISTORY -->
+<div class="card">
+<h2>My Transactions</h2>
+<h3>Deposits</h3>
+<div id="myDeposits">Loading...</div>
+
+<h3>Withdrawals</h3>
+<div id="myWithdrawals">Loading...</div>
+</div>
 <div id="adminArea" class="hidden">
 <div class="card"><h2>Admin Dashboard</h2><p class="muted">Administrator account verified.</p></div>
 <div class="card"><h2>Create a task</h2>
@@ -258,6 +305,77 @@ async function reviewSubmission(id,data,approved,approveBtn,rejectBtn){
     });
   }catch(e){alert("Could not review submission: "+e.message);approveBtn.disabled=false;rejectBtn.disabled=false;}
 }
+// DEPOSIT REQUEST
+$("depositBtn").onclick = async () => {
+  const amount = Number($("depositAmount").value);
+  const phone = $("depositPhone").value.trim();
+  const txid = $("depositTxid").value.trim();
+  const msg = $("depositMsg");
+  const btn = $("depositBtn");
+
+  if (!currentUser) return;
+  if (!Number.isFinite(amount) || amount <= 0 || !phone || !txid) {
+    msg.textContent = "Please enter all deposit details.";
+    return;
+  }
+
+  btn.disabled = true;
+  try {
+    await db.collection("Deposits").add({
+      userId: currentUser.uid,
+      amount: amount,
+      phone: phone,
+      transactionId: txid,
+      status: "pending",
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+
+    msg.textContent = "Deposit request submitted successfully.";
+    $("depositAmount").value = "";
+    $("depositPhone").value = "";
+    $("depositTxid").value = "";
+  } catch (e) {
+    msg.textContent = e.message;
+  } finally {
+    btn.disabled = false;
+  }
+};
+
+// WITHDRAW REQUEST
+$("withdrawBtn").onclick = async () => {
+  const amount = Number($("withdrawAmount").value);
+  const phone = $("withdrawPhone").value.trim();
+  const name = $("withdrawName").value.trim();
+  const msg = $("withdrawMsg");
+  const btn = $("withdrawBtn");
+
+  if (!currentUser) return;
+  if (!Number.isFinite(amount) || amount <= 0 || !phone || !name) {
+    msg.textContent = "Please enter all withdrawal details.";
+    return;
+  }
+
+  btn.disabled = true;
+  try {
+    await db.collection("Withdrawals").add({
+      userId: currentUser.uid,
+      amount: amount,
+      phone: phone,
+      accountName: name,
+      status: "pending",
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+
+    msg.textContent = "Withdrawal request submitted successfully.";
+    $("withdrawAmount").value = "";
+    $("withdrawPhone").value = "";
+    $("withdrawName").value = "";
+  } catch (e) {
+    msg.textContent = e.message;
+  } finally {
+    btn.disabled = false;
+  }
+};
 </script>
 </body>
 </html>
