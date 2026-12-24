@@ -332,7 +332,7 @@ $("depositBtn").onclick = async () => {
       createdAt: firebase.firestore.FieldValue.serverTimestamp()
     });
 
-    msg.textContent = "Deposit request submitted successfully.";
+    msg.textContent = "Deposit request submitted. Waiting for admin approval.";
     $("depositAmount").value = "";
 $("depositPhone").value = "";
 $("depositTxn").value = "";
