@@ -204,7 +204,9 @@ auth.onAuthStateChanged(async user=>{
       $("refCount").textContent=fmt(d.referralCount);
     },e=>setMessage("authMsg","Profile error: "+e.message,true));
     listenTasks();
-    if(isAdmin)listenSubmissions();
+listenMyDeposits();
+listenMyWithdrawals();
+if(isAdmin)listenSubmissions();
   }catch(e){setMessage("authMsg","Could not load your account: "+e.message,true);}
 });
 
@@ -375,6 +377,67 @@ $("withdrawBtn").onclick = async () => {
   } finally {
     btn.disabled = false;
   }
+ 
+// DEPOSIT HISTORY
+function listenMyDeposits() {
+  $("myDeposits").textContent = "Loading deposits...";
+
+  db.collection("Deposits")
+    .where("userId", "==", currentUser.uid)
+    .onSnapshot(snapshot => {
+      const area = $("myDeposits");
+      area.innerHTML = "";
+
+      if (snapshot.empty) {
+        area.textContent = "No deposit records yet.";
+        return;
+      }
+
+      snapshot.forEach(doc => {
+        const d = doc.data();
+        const box = document.createElement("div");
+        box.className = "submission";
+        box.innerHTML =
+          `<b>Amount: ${fmt(d.amount)} PKR</b>
+          <p>Transaction ID: ${safe(d.transactionId)}</p>
+          <p>Status: ${safe(d.status || "pending")}</p>`;
+        area.appendChild(box);
+      });
+    }, error => {
+      $("myDeposits").textContent = "Deposit error: " + error.message;
+    });
+}
+
+// WITHDRAWAL HISTORY
+function listenMyWithdrawals() {
+  $("myWithdrawals").textContent = "Loading withdrawals...";
+
+  db.collection("Withdrawals")
+    .where("userId", "==", currentUser.uid)
+    .onSnapshot(snapshot => {
+      const area = $("myWithdrawals");
+      area.innerHTML = "";
+
+      if (snapshot.empty) {
+        area.textContent = "No withdrawal records yet.";
+        return;
+      }
+
+      snapshot.forEach(doc => {
+        const d = doc.data();
+        const box = document.createElement("div");
+        box.className = "submission";
+        box.innerHTML =
+          `<b>Amount: ${fmt(d.amount)} PKR</b>
+          <p>Account: ${safe(d.phone)}</p>
+          <p>Status: ${safe(d.status || "pending")}</p>`;
+        area.appendChild(box);
+      });
+    }, error => {
+      $("myWithdrawals").textContent = "Withdrawal error: " + error.message;
+    });
+}
+ 
 };
 </script>
 </body>
