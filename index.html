@@ -102,6 +102,15 @@ a{color:#1d4ed8;overflow-wrap:anywhere}
 <input id="taskImage" type="url" placeholder="Optional image URL (https://…)">
 <button id="publishBtn">Publish task</button><div id="adminMsg" class="msg"></div></div>
 <div class="card"><h2>Task submissions</h2><div id="submissionsArea">Loading submissions…</div></div>
+  <div class="card">
+<h2>Deposit Requests</h2>
+<div id="adminDeposits">Loading deposits...</div>
+</div>
+
+<div class="card">
+<h2>Withdrawal Requests</h2>
+<div id="adminWithdrawals">Loading withdrawals...</div>
+</div>
 </div>
 </section>
 </main>
@@ -206,7 +215,11 @@ auth.onAuthStateChanged(async user=>{
     listenTasks();
 listenMyDeposits();
 listenMyWithdrawals();
-if(isAdmin)listenSubmissions();
+if(isAdmin){
+  listenSubmissions();
+  listenAdminDeposits();
+  listenAdminWithdrawals();
+}
   }catch(e){setMessage("authMsg","Could not load your account: "+e.message,true);}
 });
 
@@ -433,10 +446,167 @@ function listenMyWithdrawals() {
           <p>Status: ${safe(d.status || "pending")}</p>`;
         area.appendChild(box);
       });
-    }, error => {
-      $("myWithdrawals").textContent = "Withdrawal error: " + error.message;
+      // ADMIN DEPOSIT REQUESTS
+function listenAdminDeposits() {
+  db.collection("Deposits").onSnapshot(snapshot => {
+    const area = $("adminDeposits");
+    area.innerHTML = "";
+
+    if (snapshot.empty) {
+      area.textContent = "No deposit requests.";
+      return;
+    }
+
+    snapshot.forEach(doc => {
+      const d = doc.data();
+      const box = document.createElement("div");
+      box.className = "submission";
+
+      box.innerHTML = `
+        <b>Deposit: ${fmt(d.amount)} PKR</b>
+        <p>User ID: ${safe(d.userId)}</p>
+        <p>Phone: ${safe(d.phone)}</p>
+        <p>Transaction ID: ${safe(d.transactionId)}</p>
+        <p>Status: ${safe(d.status)}</p>
+      `;
+
+      if ((d.status || "pending") === "pending") {
+        const approve = document.createElement("button");
+        approve.textContent = "Approve";
+
+        const reject = document.createElement("button");
+        reject.textContent = "Reject";
+        reject.className = "danger";
+
+        approve.onclick = () =>
+          reviewPayment(doc.id, "Deposits", true, approve, reject);
+
+        reject.onclick = () =>
+          reviewPayment(doc.id, "Deposits", false, approve, reject);
+
+        box.append(approve, reject);
+      }
+
+      area.appendChild(box);
     });
+  }, error => {
+    $("adminDeposits").textContent = error.message;
+  });
 }
+
+// ADMIN WITHDRAWAL REQUESTS
+function listenAdminWithdrawals() {
+  db.collection("Withdrawals").onSnapshot(snapshot => {
+    const area = $("adminWithdrawals");
+    area.innerHTML = "";
+
+    if (snapshot.empty) {
+      area.textContent = "No withdrawal requests.";
+      return;
+    }
+
+    snapshot.forEach(doc => {
+      const d = doc.data();
+      const box = document.createElement("div");
+      box.className = "submission";
+
+      box.innerHTML = `
+        <b>Withdrawal: ${fmt(d.amount)} PKR</b>
+        <p>User ID: ${safe(d.userId)}</p>
+        <p>Phone: ${safe(d.phone)}</p>
+        <p>Account Name: ${safe(d.accountName)}</p>
+        <p>Status: ${safe(d.status)}</p>
+      `;
+
+      if ((d.status || "pending") === "pending") {
+        const approve = document.createElement("button");
+        approve.textContent = "Approve";
+
+        const reject = document.createElement("button");
+        reject.textContent = "Reject";
+        reject.className = "danger";
+
+        approve.onclick = () =>
+          reviewPayment(doc.id, "Withdrawals", true, approve, reject);
+
+        reject.onclick = () =>
+          reviewPayment(doc.id, "Withdrawals", false, approve, reject);
+
+        box.append(approve, reject);
+      }
+
+      area.appendChild(box);
+    });
+  }, error => {
+    $("adminWithdrawals").textContent = error.message;
+  });
+}
+
+// APPROVE OR REJECT PAYMENT
+async function reviewPayment(id, collection, approved, approveBtn, rejectBtn) {
+  if (!isAdmin) return;
+
+  approveBtn.disabled = true;
+  rejectBtn.disabled = true;
+
+  try {
+    const requestRef = db.collection(collection).doc(id);
+
+    await db.runTransaction(async tx => {
+      const requestSnap = await tx.get(requestRef);
+
+      if (!requestSnap.exists) throw new Error("Request not found.");
+
+      const d = requestSnap.data();
+
+      if ((d.status || "pending") !== "pending") {
+        throw new Error("This request has already been reviewed.");
+      }
+
+      const amount = Number(d.amount);
+
+      if (!Number.isFinite(amount) || amount <= 0) {
+        throw new Error("Invalid amount.");
+      }
+
+      const userRef = db.collection("Users").doc(d.userId);
+      const userSnap = await tx.get(userRef);
+
+      if (!userSnap.exists) throw new Error("User not found.");
+
+      if (approved && collection === "Deposits") {
+        tx.update(userRef, {
+          walletBalance: firebase.firestore.FieldValue.increment(amount)
+        });
+      }
+
+      if (approved && collection === "Withdrawals") {
+        const balance = Number(userSnap.data().walletBalance || 0);
+
+        if (balance < amount) {
+          throw new Error("Insufficient wallet balance.");
+        }
+
+        tx.update(userRef, {
+          walletBalance: firebase.firestore.FieldValue.increment(-amount)
+        });
+      }
+
+      tx.update(requestRef, {
+        status: approved ? "approved" : "rejected",
+        reviewedAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+    });
+
+    alert(approved ? "Request approved successfully." : "Request rejected.");
+
+  } catch (error) {
+    alert("Error: " + error.message);
+  } finally {
+    approveBtn.disabled = false;
+    rejectBtn.disabled = false;
+  }
+} 
 </script>
 </body>
 </html>
