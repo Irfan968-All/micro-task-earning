@@ -377,7 +377,7 @@ $("withdrawBtn").onclick = async () => {
   } finally {
     btn.disabled = false;
   }
- 
+ };
 // DEPOSIT HISTORY
 function listenMyDeposits() {
   $("myDeposits").textContent = "Loading deposits...";
@@ -437,8 +437,6 @@ function listenMyWithdrawals() {
       $("myWithdrawals").textContent = "Withdrawal error: " + error.message;
     });
 }
- 
-};
 </script>
 </body>
 </html>
