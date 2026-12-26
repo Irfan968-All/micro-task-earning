@@ -445,7 +445,11 @@ function listenMyWithdrawals() {
           <p>Account: ${safe(d.phone)}</p>
           <p>Status: ${safe(d.status || "pending")}</p>`;
         area.appendChild(box);
-      });
+         });
+    }, error => {
+      $("myWithdrawals").textContent = "Withdrawal error: " + error.message;
+    });
+}  
       // ADMIN DEPOSIT REQUESTS
 function listenAdminDeposits() {
   db.collection("Deposits").onSnapshot(snapshot => {
