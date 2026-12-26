@@ -301,39 +301,68 @@ function listenSubmissions(){
     });
   },e=>{$("submissionsArea").textContent="Submissions error: "+e.message;});
 }
-async function reviewSubmission(id,data,approved,approveBtn,rejectBtn){
-  if(!isAdmin)return;
-  approveBtn.disabled=true;rejectBtn.disabled=true;
-  try{
-    const subRef=db.collection("TaskSubmissions").doc(id);
-    const userRef=db.collection("Users").doc(data.userId);
-    await db.runTransaction(async tx=>{
-      const sub=await tx.get(subRef);
-      if(!sub.exists)throw new Error("Submission no longer exists.");
-      if(String((sub.data().status||"pending")).toLowerCase()!=="pending")throw new Error("This submission has already been reviewed.");
-      
-if (approved) {
-  const taskSnap = await tx.get(db.collection("Tasks").doc(data.taskId));
-  const task = taskSnap.data() || {};
-  const reward = Number(task.rewards ?? task.reward ?? 0);
+async function reviewSubmission(id, data, approved, approveBtn, rejectBtn) {
+  if (!isAdmin) return;
 
-  if (!Number.isFinite(reward) || reward < 0) {
-    throw new Error("Task reward is invalid.");
-  }
+  approveBtn.disabled = true;
+  rejectBtn.disabled = true;
 
-  tx.update(userRef, {
-    walletBalance: firebase.firestore.FieldValue.increment(reward)
-  });
-}
+  try {
+    const subRef = db.collection("TaskSubmissions").doc(id);
+    const userRef = db.collection("Users").doc(data.userId);
+    const taskRef = db.collection("Tasks").doc(data.taskId);
 
-tx.update(subRef, {
-  status: approved ? "approved" : "rejected",
-  reviewedAt: firebase.firestore.FieldValue.serverTimestamp()
-});
+    await db.runTransaction(async (tx) => {
 
+      // FIRST: READ ALL DOCUMENTS
+      const subSnap = await tx.get(subRef);
+
+      if (!subSnap.exists) {
+        throw new Error("Submission no longer exists.");
       }
+
+      if (String(subSnap.data().status || "pending").toLowerCase() !== "pending") {
+        throw new Error("This submission has already been reviewed.");
+      }
+
+      let reward = 0;
+
+      if (approved) {
+        const taskSnap = await tx.get(taskRef);
+
+        if (!taskSnap.exists) {
+          throw new Error("Task not found.");
+        }
+
+        const task = taskSnap.data() || {};
+        reward = Number(task.rewards ?? task.reward ?? 0);
+
+        if (!Number.isFinite(reward) || reward < 0) {
+          throw new Error("Task reward is invalid.");
+        }
+      }
+
+      // SECOND: PERFORM ALL WRITES
+      if (approved) {
+        tx.update(userRef, {
+          walletBalance: firebase.firestore.FieldValue.increment(reward)
+        });
+      }
+
+      tx.update(subRef, {
+        status: approved ? "approved" : "rejected",
+        reviewedAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
     });
-  }catch(e){alert("Could not review submission: "+e.message);approveBtn.disabled=false;rejectBtn.disabled=false;}
+
+    alert(approved ? "Task approved and reward added!" : "Task rejected successfully.");
+
+  } catch (e) {
+    alert("Could not review submission: " + e.message);
+  } finally {
+    approveBtn.disabled = false;
+    rejectBtn.disabled = false;
+  }
 }
 // DEPOSIT REQUEST
 $("depositBtn").onclick = async () => {
