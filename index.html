@@ -10,12 +10,15 @@
 header{background:var(--navy);color:#fff;padding:18px 16px;font-size:21px;font-weight:700}
 main{max-width:980px;margin:auto;padding:16px}.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;margin:0 0 16px;box-shadow:0 3px 14px #0f172a0a}
 h2{font-size:20px;margin:0 0 14px}h3{font-size:17px;margin:0 0 9px}
+label{font-weight:700;font-size:14px}
 input,textarea{display:block;width:100%;padding:12px;margin:8px 0 13px;border:1px solid #cbd5e1;border-radius:9px;font-size:15px;background:#fff}
 textarea{min-height:90px;resize:vertical}button{border:0;border-radius:9px;padding:12px 16px;margin:4px 4px 4px 0;background:var(--blue);color:#fff;font-weight:700;cursor:pointer}
 button.secondary{background:#e8efff;color:#1d4ed8}button.danger{background:#b91c1c}button:disabled{opacity:.55;cursor:not-allowed}
 .hidden{display:none!important}.muted{color:var(--muted);font-size:13px}.msg{white-space:pre-wrap;margin-top:10px;color:#166534}.err{color:#b91c1c}
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.stat{background:#eef4ff;border-radius:11px;padding:15px}.stat span{display:block;color:var(--muted);font-size:13px}.stat strong{display:block;font-size:23px;margin-top:7px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px}.stat{background:#eef4ff;border-radius:11px;padding:15px}.stat span{display:block;color:var(--muted);font-size:13px}.stat strong{display:block;font-size:23px;margin-top:7px}
 .task,.submission{border:1px solid var(--line);border-radius:11px;padding:14px;margin:12px 0}.task img{max-width:100%;max-height:220px;display:block;margin:8px 0;border-radius:8px}.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.badge{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700;background:#fef3c7;color:#92400e}
+.badge.approved{background:#dcfce7;color:#166534}.badge.rejected{background:#fee2e2;color:#991b1b}
 a{color:#1d4ed8;overflow-wrap:anywhere}
 @media(max-width:600px){.grid{grid-template-columns:1fr}main{padding:11px}.card{padding:15px}}
 </style>
@@ -23,6 +26,7 @@ a{color:#1d4ed8;overflow-wrap:anywhere}
 <body>
 <header>Micro Task Earning</header>
 <main>
+
 <section id="authView" class="card">
 <h2>Welcome</h2><p class="muted">Create an account or sign in to continue.</p>
 <input id="email" type="email" autocomplete="email" placeholder="Email address">
@@ -35,6 +39,7 @@ a{color:#1d4ed8;overflow-wrap:anywhere}
 
 <section id="appView" class="hidden">
 <div class="card row"><div><h2>Dashboard</h2><div id="welcome" class="muted"></div></div><button id="logoutBtn" class="danger">Logout</button></div>
+
 <div class="grid">
 <div class="stat"><span>Wallet balance</span><strong><b id="walletValue">0</b> PKR</strong></div>
 <div class="stat"><span>Available tasks</span><strong id="taskCount">0</strong></div>
@@ -43,58 +48,42 @@ a{color:#1d4ed8;overflow-wrap:anywhere}
 
 <div class="card"><h2>Daily Tasks</h2><div id="tasksArea">Loading tasks…</div></div>
 
-<div class="card"><h2>My Referrals</h2><p class="muted">Share your link. Referral rewards are not automatic; an admin must configure and approve any reward.</p>
+<div class="card"><h2>My Referrals</h2>
+<p class="muted">Share your link. When a friend joins through it and their first task is approved, you receive <b id="bonusText">20</b> PKR.</p>
 <input id="refLink" readonly><button id="copyRefBtn">Copy referral link</button><div id="refMsg" class="msg"></div></div>
-<!-- DEPOSIT SECTION -->
+
 <div class="card">
 <h2>Deposit Funds</h2>
 <p class="muted">Send payment through JazzCash and enter your transaction details.</p>
-
 <p><b>JazzCash Number:</b> 03077443043</p>
 <p><b>Account Name:</b> Abdul Khaliq</p>
-
-<label>Deposit Amount (PKR)</label>
+<label for="depositAmount">Deposit Amount (PKR)</label>
 <input id="depositAmount" type="number" min="1" placeholder="Enter amount">
-
-<label>Your JazzCash Number</label>
+<label for="depositPhone">Your JazzCash Number</label>
 <input id="depositPhone" type="tel" placeholder="03XXXXXXXXX">
-
-<label>Transaction ID</label>
+<label for="depositTxn">Transaction ID</label>
 <input id="depositTxn" type="text" placeholder="Enter transaction ID">
-
 <button type="button" id="depositBtn">Submit Deposit</button>
 <div id="depositMsg" class="msg"></div>
 </div>
 
-<!-- WITHDRAW SECTION -->
 <div class="card">
 <h2>Withdraw Funds</h2>
 <p class="muted">Request withdrawal to your JazzCash account.</p>
-
-<label>Withdrawal Amount (PKR)</label>
+<label for="withdrawAmount">Withdrawal Amount (PKR)</label>
 <input id="withdrawAmount" type="number" min="1" placeholder="Enter amount">
-
-<label>Your JazzCash Number</label>
+<label for="withdrawPhone">Your JazzCash Number</label>
 <input id="withdrawPhone" type="tel" placeholder="03XXXXXXXXX">
-
-<label>Account Holder Name</label>
+<label for="withdrawName">Account Holder Name</label>
 <input id="withdrawName" type="text" placeholder="Enter account name">
-
 <button type="button" id="withdrawBtn">Submit Withdrawal</button>
 <div id="withdrawMsg" class="msg"></div>
 </div>
 
-<!-- TRANSACTION HISTORY -->
-<div class="card">
-<h2>Deposit History</h2>
-<div id="myDeposits">Loading deposits...</div>
-</div>
+<div class="card"><h2>My Task Submissions</h2><div id="mySubs">Loading…</div></div>
+<div class="card"><h2>Deposit History</h2><div id="myDeposits">Loading deposits...</div></div>
+<div class="card"><h2>Withdrawal History</h2><div id="myWithdrawals">Loading withdrawals...</div></div>
 
-<div class="card">
-<h2>Withdrawal History</h2>
-<div id="myWithdrawals">Loading withdrawals...</div>
-</div>
-  
 <div id="adminArea" class="hidden">
 <div class="card"><h2>Admin Dashboard</h2><p class="muted">Administrator account verified.</p></div>
 <div class="card"><h2>Create a task</h2>
@@ -104,15 +93,8 @@ a{color:#1d4ed8;overflow-wrap:anywhere}
 <input id="taskImage" type="url" placeholder="Optional image URL (https://…)">
 <button id="publishBtn">Publish task</button><div id="adminMsg" class="msg"></div></div>
 <div class="card"><h2>Task submissions</h2><div id="submissionsArea">Loading submissions…</div></div>
-  <div class="card">
-<h2>Deposit Requests</h2>
-<div id="adminDeposits">Loading deposits...</div>
-</div>
-
-<div class="card">
-<h2>Withdrawal Requests</h2>
-<div id="adminWithdrawals">Loading withdrawals...</div>
-</div>
+<div class="card"><h2>Deposit Requests</h2><div id="adminDeposits">Loading deposits...</div></div>
+<div class="card"><h2>Withdrawal Requests</h2><div id="adminWithdrawals">Loading withdrawals...</div></div>
 </div>
 </section>
 </main>
@@ -133,537 +115,400 @@ const firebaseConfig = {
   measurementId: "G-8Q47T5WK6C"
 };
 const ADMIN_EMAIL = "irfanleo4123@gmail.com";
+const REF_BONUS = 20;
 firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
 const db = firebase.firestore();
 const storage = firebase.storage();
+const FV = firebase.firestore.FieldValue;
 const $ = id => document.getElementById(id);
-let currentUser = null, isAdmin = false, stopTasks = null, stopSubs = null, stopProfile = null;
 
-function setMessage(id, text, error=false) {
+let currentUser = null, isAdmin = false;
+let unsubs = [];
+
+function setMessage(id, text, error=false){
   const el=$(id); if(!el) return;
   el.textContent=text; el.className=error?"msg err":"msg";
 }
-function show(id, yes){$(id).classList.toggle("hidden",!yes);}
+function show(id, yes){ $(id).classList.toggle("hidden", !yes); }
 function safe(s){return String(s ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-function fmt(n){return Number(n||0).toLocaleString("en-PK");}
-function codeFor(uid){return "MTE"+uid.slice(0,10).toUpperCase();}
-function stopListeners(){
-  [stopTasks,stopSubs,stopProfile].forEach(fn=>{if(typeof fn==="function")fn();});
-  stopTasks=stopSubs=stopProfile=null;
+function fmt(n){ return Number(n||0).toLocaleString("en-PK"); }
+function fmtDate(t){ return t && t.toDate ? t.toDate().toLocaleString("en-PK") : ""; }
+function codeFor(uid){ return "MTE"+uid.slice(0,10).toUpperCase(); }
+function badge(status){
+  const s=String(status||"pending").toLowerCase();
+  return `<span class="badge ${safe(s)}">${safe(s)}</span>`;
 }
+function ms(doc,field){ return doc.data()[field]?.toMillis?.() || 0; }
+
+function stopListeners(){
+  unsubs.forEach(fn=>{ if(typeof fn==="function") fn(); });
+  unsubs = [];
+}
+
 async function ensureProfile(user){
   const ref=db.collection("Users").doc(user.uid);
   const snap=await ref.get();
   if(!snap.exists){
+    let by=new URLSearchParams(location.search).get("ref")||"";
+    if(by===codeFor(user.uid)) by="";
     await ref.set({
-      uid:user.uid,email:user.email||"",referralCode:codeFor(user.uid),
-      referredBy:new URLSearchParams(location.search).get("ref")||"",
-      walletBalance:0,referralCount:0,
-      createdAt:firebase.firestore.FieldValue.serverTimestamp()
+      uid:user.uid, email:user.email||"", referralCode:codeFor(user.uid),
+      referredBy:by, referralRewarded:false,
+      walletBalance:0, referralCount:0,
+      createdAt:FV.serverTimestamp()
     });
   }
 }
+
+/* ---------- AUTH ---------- */
 $("loginBtn").onclick=async()=>{
   const email=$("email").value.trim(), password=$("password").value;
-  if(!email||!password){setMessage("authMsg","Enter your email and password.",true);return;}
+  if(!email||!password){ setMessage("authMsg","Enter your email and password.",true); return; }
   $("loginBtn").disabled=true;
-  try{await auth.signInWithEmailAndPassword(email,password);}
-  catch(e){setMessage("authMsg",e.message,true);}
-  finally{$("loginBtn").disabled=false;}
+  try{ await auth.signInWithEmailAndPassword(email,password); }
+  catch(e){ setMessage("authMsg",e.message,true); }
+  finally{ $("loginBtn").disabled=false; }
 };
 $("registerBtn").onclick=async()=>{
   const email=$("email").value.trim(), password=$("password").value;
-  if(!email||password.length<6){setMessage("authMsg","Enter a valid email and a password with at least 6 characters.",true);return;}
+  if(!email||password.length<6){ setMessage("authMsg","Enter a valid email and a password with at least 6 characters.",true); return; }
   $("registerBtn").disabled=true;
   try{
-    const result=await auth.createUserWithEmailAndPassword(email,password);
-    await ensureProfile(result.user);
-  }catch(e){setMessage("authMsg",e.message,true);}
-  finally{$("registerBtn").disabled=false;}
+    await auth.createUserWithEmailAndPassword(email,password);
+  }catch(e){ setMessage("authMsg",e.message,true); }
+  finally{ $("registerBtn").disabled=false; }
 };
 $("googleBtn").onclick=async()=>{
   try{
-    const provider=new firebase.auth.GoogleAuthProvider();
-    const result=await auth.signInWithPopup(provider);
-    await ensureProfile(result.user);
-  }catch(e){setMessage("authMsg",e.message,true);}
+    await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
+  }catch(e){ setMessage("authMsg",e.message,true); }
 };
 $("forgotBtn").onclick=async()=>{
   const email=$("email").value.trim();
-  if(!email){setMessage("authMsg","Enter your email first.",true);return;}
-  try{await auth.sendPasswordResetEmail(email);setMessage("authMsg","Password reset email sent. Check your inbox.");}
-  catch(e){setMessage("authMsg",e.message,true);}
+  if(!email){ setMessage("authMsg","Enter your email first.",true); return; }
+  try{ await auth.sendPasswordResetEmail(email); setMessage("authMsg","Password reset email sent. Check your inbox."); }
+  catch(e){ setMessage("authMsg",e.message,true); }
 };
 $("logoutBtn").onclick=()=>auth.signOut();
 $("copyRefBtn").onclick=async()=>{
-  try{await navigator.clipboard.writeText($("refLink").value);setMessage("refMsg","Referral link copied.");}
-  catch(e){$("refLink").select();setMessage("refMsg","Select and copy the link manually.",true);}
+  try{ await navigator.clipboard.writeText($("refLink").value); setMessage("refMsg","Referral link copied."); }
+  catch(e){ $("refLink").select(); setMessage("refMsg","Select and copy the link manually.",true); }
 };
 
 auth.onAuthStateChanged(async user=>{
-  stopListeners(); currentUser=user; isAdmin=!!user && (user.email||"").toLowerCase()===ADMIN_EMAIL.toLowerCase();
+  stopListeners();
+  currentUser=user;
+  isAdmin=!!user && (user.email||"").toLowerCase()===ADMIN_EMAIL.toLowerCase();
   show("authView",!user); show("appView",!!user); show("adminArea",isAdmin);
-  if(!user)return;
+  if(!user) return;
   $("welcome").textContent=user.email||"Signed in";
+  $("bonusText").textContent=REF_BONUS;
   try{
     await ensureProfile(user);
     $("refLink").value=location.origin+location.pathname+"?ref="+encodeURIComponent(codeFor(user.uid));
-    stopProfile=db.collection("Users").doc(user.uid).onSnapshot(doc=>{
+
+    unsubs.push(db.collection("Users").doc(user.uid).onSnapshot(doc=>{
       const d=doc.data()||{};
       $("walletValue").textContent=fmt(d.walletBalance);
       $("refCount").textContent=fmt(d.referralCount);
-    },e=>setMessage("authMsg","Profile error: "+e.message,true));
-    listenTasks();
-listenMyDeposits();
-listenMyWithdrawals();
-if(isAdmin){
-  listenSubmissions();
-  listenAdminDeposits();
-  listenAdminWithdrawals();
-}
-  }catch(e){setMessage("authMsg","Could not load your account: "+e.message,true);}
+    },e=>setMessage("authMsg","Profile error: "+e.message,true)));
+
+    unsubs.push(listenTasks());
+    unsubs.push(listenMySubmissions());
+    unsubs.push(listenHistory("Deposits","myDeposits",d=>
+      `<b>Amount: ${fmt(d.amount)} PKR</b> ${badge(d.status)}
+       <p>Transaction ID: ${safe(d.transactionId)}</p>
+       <p class="muted">${fmtDate(d.createdAt)}</p>`));
+    unsubs.push(listenHistory("Withdrawals","myWithdrawals",d=>
+      `<b>Amount: ${fmt(d.amount)} PKR</b> ${badge(d.status)}
+       <p>Account: ${safe(d.phone)} (${safe(d.accountName)})</p>
+       <p class="muted">${fmtDate(d.createdAt)}</p>`));
+
+    if(isAdmin){
+      unsubs.push(listenSubmissions());
+      unsubs.push(listenAdmin("Deposits","adminDeposits"));
+      unsubs.push(listenAdmin("Withdrawals","adminWithdrawals"));
+    }
+  }catch(e){ setMessage("authMsg","Could not load your account: "+e.message,true); }
 });
 
+/* ---------- TASKS ---------- */
 function listenTasks(){
-  stopTasks=db.collection("Tasks").onSnapshot(snapshot=>{
+  return db.collection("Tasks").onSnapshot(snapshot=>{
     const active=snapshot.docs.filter(doc=>{
       const d=doc.data(); return String(d.Status||d.status||"Active").toLowerCase()==="active";
     });
     $("taskCount").textContent=active.length;
     const area=$("tasksArea"); area.innerHTML="";
-    if(!active.length){area.textContent="No active tasks are available right now.";return;}
+    if(!active.length){ area.textContent="No active tasks are available right now."; return; }
     active.forEach(doc=>{
-      const d=doc.data(), title=d.Title||d.title||"Task", desc=d.description||d.Description||"", reward=d.rewards??d.reward??0, image=d.imageUrl||"";
+      const d=doc.data(), title=d.Title||d.title||"Task", desc=d.description||d.Description||"",
+            reward=d.rewards??d.reward??0, image=d.imageUrl||"";
       const box=document.createElement("article"); box.className="task";
       box.innerHTML=`<h3>${safe(title)}</h3><p>${safe(desc)}</p>${image?`<img src="${safe(image)}" alt="Task image" loading="lazy">`:""}<p><b>Reward: ${fmt(reward)} PKR</b></p><textarea placeholder="Write your work details or proof link" aria-label="Submission details"></textarea><input type="file" accept="image/*,.pdf"><button>Submit task</button><div class="msg"></div>`;
-      const btn=box.querySelector("button"), note=box.querySelector("textarea"), fileInput=box.querySelector("input[type=file]"), status=box.querySelector(".msg");
+      const btn=box.querySelector("button"), note=box.querySelector("textarea"),
+            fileInput=box.querySelector("input[type=file]"), status=box.querySelector(".msg");
       btn.onclick=async()=>{
-        btn.disabled=true;
+        btn.disabled=true; status.className="msg"; status.textContent="";
         try{
+          if(!note.value.trim() && !fileInput.files[0]) throw new Error("Write some details or attach a file.");
           let fileUrl="";
           const file=fileInput.files[0];
           if(file){
-            if(file.size>8*1024*1024)throw new Error("File must be 8 MB or smaller.");
+            if(file.size>8*1024*1024) throw new Error("File must be 8 MB or smaller.");
             const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
             const ref=storage.ref(`taskProofs/${currentUser.uid}/${Date.now()}_${safeName}`);
             const uploaded=await ref.put(file); fileUrl=await uploaded.ref.getDownloadURL();
           }
-          await db.collection("TaskSubmissions").add({
-            userId:currentUser.uid,userEmail:currentUser.email||"",taskId:doc.id,
-            taskTitle:title,note:note.value.trim(),fileUrl,status:"pending",
-            submittedAt:firebase.firestore.FieldValue.serverTimestamp()
+          await db.collection("TaskSubmissions").doc(doc.id+"_"+currentUser.uid).set({
+            userId:currentUser.uid, userEmail:currentUser.email||"", taskId:doc.id,
+            taskTitle:title, note:note.value.trim(), fileUrl, status:"pending",
+            submittedAt:FV.serverTimestamp()
           });
           status.textContent="Submission sent. It is waiting for admin review.";
-          note.value="";fileInput.value="";
-        }catch(e){status.textContent=e.message;status.className="msg err";}
-        finally{btn.disabled=false;}
+          note.value=""; fileInput.value="";
+        }catch(e){
+          status.textContent=e.code==="permission-denied" ? "You have already submitted this task." : e.message;
+          status.className="msg err";
+        }finally{ btn.disabled=false; }
       };
       area.appendChild(box);
     });
-  },e=>{$("tasksArea").textContent="Tasks could not load: "+e.message;});
+  },e=>{ $("tasksArea").textContent="Tasks could not load: "+e.message; });
 }
 
+function listenMySubmissions(){
+  return db.collection("TaskSubmissions").where("userId","==",currentUser.uid).onSnapshot(snap=>{
+    const area=$("mySubs"); area.innerHTML="";
+    if(snap.empty){ area.textContent="No submissions yet."; return; }
+    snap.docs.sort((a,b)=>ms(b,"submittedAt")-ms(a,"submittedAt")).forEach(doc=>{
+      const d=doc.data(), box=document.createElement("div"); box.className="submission";
+      box.innerHTML=`<b>${safe(d.taskTitle||"Task")}</b> ${badge(d.status)}<p class="muted">${fmtDate(d.submittedAt)}</p>`;
+      area.appendChild(box);
+    });
+  },e=>{ $("mySubs").textContent="Error: "+e.message; });
+}
+
+/* ---------- ADMIN: CREATE TASK ---------- */
 $("publishBtn").onclick=async()=>{
-  if(!isAdmin){setMessage("adminMsg","Admin access required.",true);return;}
+  if(!isAdmin){ setMessage("adminMsg","Admin access required.",true); return; }
   const title=$("taskTitle").value.trim(), description=$("taskDescription").value.trim();
   const reward=Number($("taskReward").value), imageUrl=$("taskImage").value.trim();
-  if(!title||!description||!Number.isFinite(reward)||reward<=0){setMessage("adminMsg","Enter a title, instructions and a reward greater than zero.",true);return;}
+  if(!title||!description||!Number.isFinite(reward)||reward<=0){
+    setMessage("adminMsg","Enter a title, instructions and a reward greater than zero.",true); return;
+  }
   $("publishBtn").disabled=true;
   try{
     await db.collection("Tasks").add({
-      Title:title,description,rewards:reward,imageUrl,Status:"Active",
-      createdBy:currentUser.uid,createdAt:firebase.firestore.FieldValue.serverTimestamp()
+      Title:title, description, rewards:reward, imageUrl, Status:"Active",
+      createdBy:currentUser.uid, createdAt:FV.serverTimestamp()
     });
-    $("taskTitle").value="";$("taskDescription").value="";$("taskReward").value="";$("taskImage").value="";
+    $("taskTitle").value=""; $("taskDescription").value=""; $("taskReward").value=""; $("taskImage").value="";
     setMessage("adminMsg","Task published successfully.");
-  }catch(e){setMessage("adminMsg",e.message,true);}
-  finally{$("publishBtn").disabled=false;}
+  }catch(e){ setMessage("adminMsg",e.message,true); }
+  finally{ $("publishBtn").disabled=false; }
 };
 
+/* ---------- ADMIN: SUBMISSIONS ---------- */
 function listenSubmissions(){
-  stopSubs=db.collection("TaskSubmissions").orderBy("submittedAt","desc").onSnapshot(snapshot=>{
-    const area=$("submissionsArea");area.innerHTML="";
-    if(snapshot.empty){area.textContent="No submissions yet.";return;}
-    snapshot.forEach(doc=>{
+  return db.collection("TaskSubmissions").onSnapshot(snapshot=>{
+    const area=$("submissionsArea"); area.innerHTML="";
+    if(snapshot.empty){ area.textContent="No submissions yet."; return; }
+    snapshot.docs.sort((a,b)=>ms(b,"submittedAt")-ms(a,"submittedAt")).forEach(doc=>{
       const d=doc.data(), status=String(d.status||"pending").toLowerCase();
-      const box=document.createElement("div");box.className="submission";
-      box.innerHTML=`<b>${safe(d.taskTitle||d.taskId||"Task")}</b><p class="muted">${safe(d.userEmail||d.userId||"User")} · ${safe(status)}</p><p>${safe(d.note||"No written details")}</p>${d.fileUrl?`<p><a href="${safe(d.fileUrl)}" target="_blank" rel="noopener">Open submitted file</a></p>`:""}<div class="actions"></div>`;
+      const box=document.createElement("div"); box.className="submission";
+      box.innerHTML=`<b>${safe(d.taskTitle||d.taskId||"Task")}</b> ${badge(status)}
+        <p class="muted">${safe(d.userEmail||d.userId||"User")} · ${fmtDate(d.submittedAt)}</p>
+        <p>${safe(d.note||"No written details")}</p>
+        ${d.fileUrl?`<p><a href="${safe(d.fileUrl)}" target="_blank" rel="noopener">Open submitted file</a></p>`:""}
+        <div class="actions"></div>`;
       const actions=box.querySelector(".actions");
       if(status==="pending"){
-        const approve=document.createElement("button");approve.textContent="Approve";
-        const reject=document.createElement("button");reject.textContent="Reject";reject.className="danger";
+        const approve=document.createElement("button"); approve.textContent="Approve";
+        const reject=document.createElement("button"); reject.textContent="Reject"; reject.className="danger";
         approve.onclick=()=>reviewSubmission(doc.id,d,true,approve,reject);
         reject.onclick=()=>reviewSubmission(doc.id,d,false,approve,reject);
         actions.append(approve,reject);
       }
       area.appendChild(box);
     });
-  },e=>{$("submissionsArea").textContent="Submissions error: "+e.message;});
+  },e=>{ $("submissionsArea").textContent="Submissions error: "+e.message; });
 }
-async function reviewSubmission(id, data, approved, approveBtn, rejectBtn) {
-  if (!isAdmin) return;
 
-  approveBtn.disabled = true;
-  rejectBtn.disabled = true;
+async function reviewSubmission(id,data,approved,approveBtn,rejectBtn){
+  if(!isAdmin) return;
+  approveBtn.disabled=rejectBtn.disabled=true;
+  try{
+    const subRef=db.collection("TaskSubmissions").doc(id);
+    const userRef=db.collection("Users").doc(data.userId);
+    const taskRef=db.collection("Tasks").doc(data.taskId);
 
-  try {
-    const subRef = db.collection("TaskSubmissions").doc(id);
-    const userRef = db.collection("Users").doc(data.userId);
-    const taskRef = db.collection("Tasks").doc(data.taskId);
-
-    await db.runTransaction(async (tx) => {
-
-      // FIRST: READ ALL DOCUMENTS
-      const subSnap = await tx.get(subRef);
-
-      if (!subSnap.exists) {
-        throw new Error("Submission no longer exists.");
+    let refRef=null;
+    if(approved){
+      const u=(await userRef.get()).data()||{};
+      if(u.referredBy && !u.referralRewarded){
+        const q=await db.collection("Users").where("referralCode","==",u.referredBy).limit(1).get();
+        if(!q.empty && q.docs[0].id!==data.userId) refRef=q.docs[0].ref;
       }
+    }
 
-      if (String(subSnap.data().status || "pending").toLowerCase() !== "pending") {
+    await db.runTransaction(async tx=>{
+      const subSnap=await tx.get(subRef);
+      if(!subSnap.exists) throw new Error("Submission no longer exists.");
+      if(String(subSnap.data().status||"pending").toLowerCase()!=="pending")
         throw new Error("This submission has already been reviewed.");
-      }
 
-      let reward = 0;
-
-      if (approved) {
-        const taskSnap = await tx.get(taskRef);
-
-        if (!taskSnap.exists) {
-          throw new Error("Task not found.");
-        }
-
-        const task = taskSnap.data() || {};
-        reward = Number(task.rewards ?? task.reward ?? 0);
-
-        if (!Number.isFinite(reward) || reward < 0) {
-          throw new Error("Task reward is invalid.");
+      let reward=0, giveRef=false;
+      if(approved){
+        const taskSnap=await tx.get(taskRef);
+        if(!taskSnap.exists) throw new Error("Task not found.");
+        const t=taskSnap.data()||{};
+        reward=Number(t.rewards??t.reward??0);
+        if(!Number.isFinite(reward)||reward<0) throw new Error("Task reward is invalid.");
+        const uSnap=await tx.get(userRef);
+        if(!uSnap.exists) throw new Error("User not found.");
+        if(refRef && !uSnap.data().referralRewarded){
+          const rSnap=await tx.get(refRef);
+          giveRef=rSnap.exists;
         }
       }
 
-      // SECOND: PERFORM ALL WRITES
-      if (approved) {
-        tx.update(userRef, {
-          walletBalance: firebase.firestore.FieldValue.increment(reward)
-        });
+      if(approved){
+        const upd={walletBalance:FV.increment(reward)};
+        if(giveRef) upd.referralRewarded=true;
+        tx.update(userRef,upd);
+        if(giveRef) tx.update(refRef,{walletBalance:FV.increment(REF_BONUS),referralCount:FV.increment(1)});
       }
-
-      tx.update(subRef, {
-        status: approved ? "approved" : "rejected",
-        reviewedAt: firebase.firestore.FieldValue.serverTimestamp()
-      });
+      tx.update(subRef,{status:approved?"approved":"rejected",reviewedAt:FV.serverTimestamp()});
     });
-
-    alert(approved ? "Task approved and reward added!" : "Task rejected successfully.");
-
-  } catch (e) {
-    alert("Could not review submission: " + e.message);
-  } finally {
-    approveBtn.disabled = false;
-    rejectBtn.disabled = false;
-  }
+    alert(approved?"Task approved and reward added!":"Task rejected.");
+  }catch(e){ alert("Could not review submission: "+e.message); }
+  finally{ approveBtn.disabled=rejectBtn.disabled=false; }
 }
-// DEPOSIT REQUEST
-$("depositBtn").onclick = async () => {
-  const amount = Number($("depositAmount").value);
-  const phone = $("depositPhone").value.trim();
-  const txid = $("depositTxn").value.trim();
-  const msg = $("depositMsg");
-  const btn = $("depositBtn");
 
-  if (!currentUser) return;
-  if (!Number.isFinite(amount) || amount <= 0 || !phone || !txid) {
-    msg.textContent = "Please enter all deposit details.";
-    return;
-  }
-
-  btn.disabled = true;
-  try {
+/* ---------- DEPOSIT ---------- */
+$("depositBtn").onclick=async()=>{
+  const amount=Number($("depositAmount").value);
+  const phone=$("depositPhone").value.trim();
+  const txid=$("depositTxn").value.trim();
+  const msg=$("depositMsg"), btn=$("depositBtn");
+  if(!currentUser) return;
+  msg.className="msg err";
+  if(!Number.isFinite(amount)||amount<=0||!phone||!txid){ msg.textContent="Please enter all deposit details."; return; }
+  btn.disabled=true;
+  try{
     await db.collection("Deposits").add({
-      userId: currentUser.uid,
-      amount: amount,
-      phone: phone,
-      transactionId: txid,
-      status: "pending",
-      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      userId:currentUser.uid, amount, phone, transactionId:txid,
+      status:"pending", createdAt:FV.serverTimestamp()
     });
-
-    msg.textContent = "Deposit request submitted. Waiting for admin approval.";
-    $("depositAmount").value = "";
-$("depositPhone").value = "";
-$("depositTxn").value = "";
-  } catch (e) {
-    msg.textContent = e.message;
-  } finally {
-    btn.disabled = false;
-  }
+    msg.className="msg";
+    msg.textContent="Deposit request submitted. Waiting for admin approval.";
+    $("depositAmount").value=""; $("depositPhone").value=""; $("depositTxn").value="";
+  }catch(e){ msg.textContent=e.message; }
+  finally{ btn.disabled=false; }
 };
 
-// WITHDRAW REQUEST
-$("withdrawBtn").onclick = async () => {
-  const amount = Number($("withdrawAmount").value);
-  const phone = $("withdrawPhone").value.trim();
-  const name = $("withdrawName").value.trim();
-  const msg = $("withdrawMsg");
-  const btn = $("withdrawBtn");
-
-  if (!currentUser) return;
-  if (!Number.isFinite(amount) || amount <= 0 || !phone || !name) {
-    msg.textContent = "Please enter all withdrawal details.";
-    return;
-  }
-
-  btn.disabled = true;
-  try {
-    const userDoc = await db.collection("Users")
-  .doc(currentUser.uid).get();
-
-const balance = Number(userDoc.data()?.walletBalance || 0);
-
-if (balance < amount) {
-  msg.textContent = "Insufficient balance! Please deposit first.";
-  return;
-}
+/* ---------- WITHDRAW ---------- */
+$("withdrawBtn").onclick=async()=>{
+  const amount=Number($("withdrawAmount").value);
+  const phone=$("withdrawPhone").value.trim();
+  const name=$("withdrawName").value.trim();
+  const msg=$("withdrawMsg"), btn=$("withdrawBtn");
+  if(!currentUser) return;
+  msg.className="msg err";
+  if(!Number.isFinite(amount)||amount<=0||!phone||!name){ msg.textContent="Please enter all withdrawal details."; return; }
+  btn.disabled=true;
+  try{
+    const userDoc=await db.collection("Users").doc(currentUser.uid).get();
+    const balance=Number(userDoc.data()?.walletBalance||0);
+    const pendingSnap=await db.collection("Withdrawals")
+      .where("userId","==",currentUser.uid).where("status","==","pending").get();
+    const pending=pendingSnap.docs.reduce((s,x)=>s+Number(x.data().amount||0),0);
+    if(balance-pending<amount){
+      msg.textContent=`Insufficient balance. Available: ${fmt(Math.max(balance-pending,0))} PKR (pending requests: ${fmt(pending)} PKR).`;
+      return;
+    }
     await db.collection("Withdrawals").add({
-      userId: currentUser.uid,
-      amount: amount,
-      phone: phone,
-      accountName: name,
-      status: "pending",
-      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      userId:currentUser.uid, amount, phone, accountName:name,
+      status:"pending", createdAt:FV.serverTimestamp()
     });
+    msg.className="msg";
+    msg.textContent="Withdrawal request submitted successfully.";
+    $("withdrawAmount").value=""; $("withdrawPhone").value=""; $("withdrawName").value="";
+  }catch(e){ msg.textContent=e.message; }
+  finally{ btn.disabled=false; }
+};
 
-    msg.textContent = "Withdrawal request submitted successfully.";
-    $("withdrawAmount").value = "";
-    $("withdrawPhone").value = "";
-    $("withdrawName").value = "";
-  } catch (e) {
-    msg.textContent = e.message;
-  } finally {
-    btn.disabled = false;
-  }
- };
-// DEPOSIT HISTORY
-function listenMyDeposits() {
-  $("myDeposits").textContent = "Loading deposits...";
-
-  db.collection("Deposits")
-    .where("userId", "==", currentUser.uid)
-    .onSnapshot(snapshot => {
-      const area = $("myDeposits");
-      area.innerHTML = "";
-
-      if (snapshot.empty) {
-        area.textContent = "No deposit records yet.";
-        return;
-      }
-
-      snapshot.forEach(doc => {
-        const d = doc.data();
-        const box = document.createElement("div");
-        box.className = "submission";
-        box.innerHTML =
-          `<b>Amount: ${fmt(d.amount)} PKR</b>
-          <p>Transaction ID: ${safe(d.transactionId)}</p>
-          <p>Status: ${safe(d.status || "pending")}</p>`;
-        area.appendChild(box);
-      });
-    }, error => {
-      $("myDeposits").textContent = "Deposit error: " + error.message;
-    });
-}
-
-// WITHDRAWAL HISTORY
-function listenMyWithdrawals() {
-  $("myWithdrawals").textContent = "Loading withdrawals...";
-
-  db.collection("Withdrawals")
-    .where("userId", "==", currentUser.uid)
-    .onSnapshot(snapshot => {
-      const area = $("myWithdrawals");
-      area.innerHTML = "";
-
-      if (snapshot.empty) {
-        area.textContent = "No withdrawal records yet.";
-        return;
-      }
-
-      snapshot.forEach(doc => {
-        const d = doc.data();
-        const box = document.createElement("div");
-        box.className = "submission";
-        box.innerHTML =
-          `<b>Amount: ${fmt(d.amount)} PKR</b>
-          <p>Account: ${safe(d.phone)}</p>
-          <p>Status: ${safe(d.status || "pending")}</p>`;
-        area.appendChild(box);
-         });
-    }, error => {
-      $("myWithdrawals").textContent = "Withdrawal error: " + error.message;
-    });
-}  
-      // ADMIN DEPOSIT REQUESTS
-function listenAdminDeposits() {
-  db.collection("Deposits").onSnapshot(snapshot => {
-    const area = $("adminDeposits");
-    area.innerHTML = "";
-
-    if (snapshot.empty) {
-      area.textContent = "No deposit requests.";
-      return;
-    }
-
-    snapshot.forEach(doc => {
-      const d = doc.data();
-      const box = document.createElement("div");
-      box.className = "submission";
-
-      box.innerHTML = `
-        <b>Deposit: ${fmt(d.amount)} PKR</b>
-        <p>User ID: ${safe(d.userId)}</p>
-        <p>Phone: ${safe(d.phone)}</p>
-        <p>Transaction ID: ${safe(d.transactionId)}</p>
-        <p>Status: ${safe(d.status)}</p>
-      `;
-
-      if ((d.status || "pending") === "pending") {
-        const approve = document.createElement("button");
-        approve.textContent = "Approve";
-
-        const reject = document.createElement("button");
-        reject.textContent = "Reject";
-        reject.className = "danger";
-
-        approve.onclick = () =>
-          reviewPayment(doc.id, "Deposits", true, approve, reject);
-
-        reject.onclick = () =>
-          reviewPayment(doc.id, "Deposits", false, approve, reject);
-
-        box.append(approve, reject);
-      }
-
+/* ---------- HISTORY (USER) ---------- */
+function listenHistory(col,areaId,render){
+  return db.collection(col).where("userId","==",currentUser.uid).onSnapshot(snap=>{
+    const area=$(areaId); area.innerHTML="";
+    if(snap.empty){ area.textContent="No records yet."; return; }
+    snap.docs.sort((a,b)=>ms(b,"createdAt")-ms(a,"createdAt")).forEach(doc=>{
+      const box=document.createElement("div"); box.className="submission";
+      box.innerHTML=render(doc.data());
       area.appendChild(box);
     });
-  }, error => {
-    $("adminDeposits").textContent = error.message;
-  });
+  },e=>{ $(areaId).textContent="Error: "+e.message; });
 }
 
-// ADMIN WITHDRAWAL REQUESTS
-function listenAdminWithdrawals() {
-  db.collection("Withdrawals").onSnapshot(snapshot => {
-    const area = $("adminWithdrawals");
-    area.innerHTML = "";
-
-    if (snapshot.empty) {
-      area.textContent = "No withdrawal requests.";
-      return;
-    }
-
-    snapshot.forEach(doc => {
-      const d = doc.data();
-      const box = document.createElement("div");
-      box.className = "submission";
-
-      box.innerHTML = `
-        <b>Withdrawal: ${fmt(d.amount)} PKR</b>
-        <p>User ID: ${safe(d.userId)}</p>
-        <p>Phone: ${safe(d.phone)}</p>
-        <p>Account Name: ${safe(d.accountName)}</p>
-        <p>Status: ${safe(d.status)}</p>
-      `;
-
-      if ((d.status || "pending") === "pending") {
-        const approve = document.createElement("button");
-        approve.textContent = "Approve";
-
-        const reject = document.createElement("button");
-        reject.textContent = "Reject";
-        reject.className = "danger";
-
-        approve.onclick = () =>
-          reviewPayment(doc.id, "Withdrawals", true, approve, reject);
-
-        reject.onclick = () =>
-          reviewPayment(doc.id, "Withdrawals", false, approve, reject);
-
-        box.append(approve, reject);
+/* ---------- ADMIN: DEPOSITS & WITHDRAWALS ---------- */
+function listenAdmin(col,areaId){
+  return db.collection(col).onSnapshot(snap=>{
+    const area=$(areaId); area.innerHTML="";
+    if(snap.empty){ area.textContent="No requests."; return; }
+    snap.docs.sort((a,b)=>ms(b,"createdAt")-ms(a,"createdAt")).forEach(doc=>{
+      const d=doc.data(), box=document.createElement("div"); box.className="submission";
+      const extra=col==="Deposits"
+        ? `<p>Transaction ID: ${safe(d.transactionId)}</p>`
+        : `<p>Account Name: ${safe(d.accountName)}</p>`;
+      box.innerHTML=`<b>${col==="Deposits"?"Deposit":"Withdrawal"}: ${fmt(d.amount)} PKR</b> ${badge(d.status)}
+        <p>User ID: ${safe(d.userId)}</p><p>Phone: ${safe(d.phone)}</p>${extra}
+        <p class="muted">${fmtDate(d.createdAt)}</p>`;
+      if((d.status||"pending")==="pending"){
+        const ok=document.createElement("button"); ok.textContent="Approve";
+        const no=document.createElement("button"); no.textContent="Reject"; no.className="danger";
+        ok.onclick=()=>reviewPayment(doc.id,col,true,ok,no);
+        no.onclick=()=>reviewPayment(doc.id,col,false,ok,no);
+        box.append(ok,no);
       }
-
       area.appendChild(box);
     });
-  }, error => {
-    $("adminWithdrawals").textContent = error.message;
-  });
+  },e=>{ $(areaId).textContent=e.message; });
 }
 
-// APPROVE OR REJECT PAYMENT
-async function reviewPayment(id, collection, approved, approveBtn, rejectBtn) {
-  if (!isAdmin) return;
+async function reviewPayment(id,collection,approved,approveBtn,rejectBtn){
+  if(!isAdmin) return;
+  approveBtn.disabled=rejectBtn.disabled=true;
+  try{
+    const requestRef=db.collection(collection).doc(id);
+    await db.runTransaction(async tx=>{
+      const requestSnap=await tx.get(requestRef);
+      if(!requestSnap.exists) throw new Error("Request not found.");
+      const d=requestSnap.data();
+      if((d.status||"pending")!=="pending") throw new Error("This request has already been reviewed.");
+      const amount=Number(d.amount);
+      if(!Number.isFinite(amount)||amount<=0) throw new Error("Invalid amount.");
 
-  approveBtn.disabled = true;
-  rejectBtn.disabled = true;
+      const userRef=db.collection("Users").doc(d.userId);
+      const userSnap=await tx.get(userRef);
+      if(!userSnap.exists) throw new Error("User not found.");
 
-  try {
-    const requestRef = db.collection(collection).doc(id);
-
-    await db.runTransaction(async tx => {
-      const requestSnap = await tx.get(requestRef);
-
-      if (!requestSnap.exists) throw new Error("Request not found.");
-
-      const d = requestSnap.data();
-
-      if ((d.status || "pending") !== "pending") {
-        throw new Error("This request has already been reviewed.");
+      if(approved && collection==="Deposits"){
+        tx.update(userRef,{walletBalance:FV.increment(amount)});
       }
-
-      const amount = Number(d.amount);
-
-      if (!Number.isFinite(amount) || amount <= 0) {
-        throw new Error("Invalid amount.");
+      if(approved && collection==="Withdrawals"){
+        const balance=Number(userSnap.data().walletBalance||0);
+        if(balance<amount) throw new Error("Insufficient wallet balance.");
+        tx.update(userRef,{walletBalance:FV.increment(-amount)});
       }
-
-      const userRef = db.collection("Users").doc(d.userId);
-      const userSnap = await tx.get(userRef);
-
-      if (!userSnap.exists) throw new Error("User not found.");
-
-      if (approved && collection === "Deposits") {
-        tx.update(userRef, {
-          walletBalance: firebase.firestore.FieldValue.increment(amount)
-        });
-      }
-
-      if (approved && collection === "Withdrawals") {
-        const balance = Number(userSnap.data().walletBalance || 0);
-
-        if (balance < amount) {
-          throw new Error("Insufficient wallet balance.");
-        }
-
-        tx.update(userRef, {
-          walletBalance: firebase.firestore.FieldValue.increment(-amount)
-        });
-      }
-
-      tx.update(requestRef, {
-        status: approved ? "approved" : "rejected",
-        reviewedAt: firebase.firestore.FieldValue.serverTimestamp()
-      });
+      tx.update(requestRef,{status:approved?"approved":"rejected",reviewedAt:FV.serverTimestamp()});
     });
-
-    alert(approved ? "Request approved successfully." : "Request rejected.");
-
-  } catch (error) {
-    alert("Error: " + error.message);
-  } finally {
-    approveBtn.disabled = false;
-    rejectBtn.disabled = false;
-  }
-} 
+    alert(approved?"Request approved successfully.":"Request rejected.");
+  }catch(error){ alert("Error: "+error.message); }
+  finally{ approveBtn.disabled=rejectBtn.disabled=false; }
+}
 </script>
 </body>
 </html>
